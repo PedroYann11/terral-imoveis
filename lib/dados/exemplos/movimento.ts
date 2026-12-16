@@ -338,7 +338,7 @@ const VISITAS_BASE: LinhaVisita[] = [
   /* ---- passadas ---- */
   ['ter-104', 'int-11', 'm-nivaldo', -2, '10:00', 'realizada', 'site', ''],
   ['ter-112', 'int-04', 'm-nivaldo', -4, '16:00', 'realizada', 'placa' as never, ''],
-  ['ter-063b', 'int-19', 'm-dayane', -5, '09:30', 'realizada', 'whatsapp', ''],
+  ['ter-065', 'int-19', 'm-dayane', -5, '09:30', 'realizada', 'whatsapp', ''],
   ['ter-087', 'int-20', 'm-dayane', -6, '11:00', 'faltou', 'site', 'Não apareceu e não avisou.'],
   ['ter-135', 'int-02', 'm-dono', -7, '15:00', 'realizada', 'indicacao' as never, 'Segunda visita, já com a esposa.'],
   ['ter-145', 'int-20', 'm-dayane', -9, '08:30', 'cancelada', 'site', 'Cancelou na véspera.'],

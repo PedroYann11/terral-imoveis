@@ -11,15 +11,6 @@
 
 export type Cena = 'fachada' | 'sala' | 'quarto' | 'cozinha' | 'quintal' | 'terreno' | 'planta'
 
-export function caminhoDaFoto(pasta: string, numero: number): string {
-  return `/fotos/${pasta}/${numero}.jpg`
-}
-
-/** Os caminhos das N fotos de um imóvel, na ordem. A primeira é a capa. */
-export function fotosDe(pasta: string, quantidade: number): string[] {
-  return Array.from({ length: quantidade }, (_, i) => caminhoDaFoto(pasta, i + 1))
-}
-
 /* ------------------------------------------------------------------ *
  *  Reserva: nenhuma tela quebra por falta de imagem
  * ------------------------------------------------------------------ */
@@ -50,9 +41,37 @@ function placa(matiz: number): string {
 
 export const RESERVA = placa(206)
 
-/** Reserva com variação, para uma grade de cartões não ficar toda igual. */
-export function reservaDe(semente: string): string {
+/** Matiz estável a partir de um texto: a mesma semente dá sempre a mesma cor. */
+function matizDe(semente: string): number {
   let soma = 0
   for (let i = 0; i < semente.length; i += 1) soma += semente.charCodeAt(i)
-  return placa(190 + (soma % 40))
+  return 190 + (soma % 40)
 }
+
+/** Reserva com variação, para uma grade de cartões não ficar toda igual. */
+export function reservaDe(semente: string): string {
+  return placa(matizDe(semente))
+}
+
+/**
+ * Vire para `true` quando as fotos de verdade estiverem em
+ * `public/fotos/<pasta>/1.jpg`, `2.jpg`...
+ *
+ * Enquanto é `false`, `fotosDe()` devolve a placa desenhada aqui mesmo.
+ * Isso não é só estética: apontar para arquivo que não existe faria o
+ * navegador pedir e levar 404 em cada foto de cada linha da lista — umas
+ * 50 requisições perdidas por tela.
+ */
+export const TEM_FOTOS_REAIS = false
+
+export function caminhoDaFoto(pasta: string, numero: number): string {
+  return `/fotos/${pasta}/${numero}.jpg`
+}
+
+/** Os caminhos das N fotos de um imóvel, na ordem. A primeira é a capa. */
+export function fotosDe(pasta: string, quantidade: number): string[] {
+  return Array.from({ length: quantidade }, (_, i) =>
+    TEM_FOTOS_REAIS ? caminhoDaFoto(pasta, i + 1) : placa(matizDe(`${pasta}${i}`)),
+  )
+}
+

@@ -322,7 +322,7 @@ export default function Inicio() {
                         <span className="linha-fim">
                           <span className="linha-valor">
                             {reais(imovel.preco)}
-                            <small>{diasNoAr(imovel)} dias no ar</small>
+                            <small>{plural(diasNoAr(imovel), 'dia no ar', 'dias no ar')}</small>
                           </span>
                         </span>
                       </Link>

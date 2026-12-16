@@ -692,3 +692,267 @@ a.linha:hover { background: var(--areia); }
   font-size: var(--t-sm);
   color: var(--tinta-3);
 }
+
+/* ==========================================================================
+   Ficha: fotos, contatos, interruptores
+   ========================================================================== */
+
+.linhas.sem-moldura .linha { padding-inline: 0; }
+
+.linha-titulo .destaque-estrela {
+  display: inline-grid;
+  place-items: center;
+  margin-right: 5px;
+  color: var(--destaque);
+  vertical-align: -1px;
+}
+
+.bolha.sem-dono {
+  background: var(--areia-2);
+  color: var(--tinta-3);
+  border: 1px dashed var(--linha-forte);
+}
+
+/* ---------- upload ---------- */
+
+.area-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-1);
+  padding: var(--e-6) var(--e-5);
+  margin-bottom: var(--e-5);
+  border: 1.5px dashed var(--linha-forte);
+  border-radius: var(--raio-2);
+  background: var(--areia);
+  color: var(--tinta-3);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--rapido) var(--curva), background var(--rapido) var(--curva);
+}
+
+.area-upload:hover {
+  border-color: var(--marca);
+  background: var(--marca-vidro);
+}
+
+.area-upload b { color: var(--tinta); font-size: var(--t-base); }
+.area-upload small { max-width: 46ch; font-size: var(--t-sm); }
+
+/* ---------- grade de fotos ---------- */
+
+.grade-fotos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--e-3);
+}
+
+.grade-fotos li {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--raio-1);
+  overflow: hidden;
+  background: var(--areia-2);
+}
+
+.grade-fotos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foto-capa {
+  position: absolute;
+  top: var(--e-2);
+  left: var(--e-2);
+}
+
+.foto-acoes {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--e-1);
+  padding: var(--e-2);
+  background: linear-gradient(to top, #16202bcc, transparent);
+  opacity: 0;
+  transition: opacity var(--rapido) var(--curva);
+}
+
+.grade-fotos li:hover .foto-acoes,
+.grade-fotos li:focus-within .foto-acoes { opacity: 1; }
+
+.foto-acoes button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffffe8;
+  color: var(--tinta);
+}
+
+.foto-acoes button:hover { background: #fff; }
+.foto-acoes button:disabled { opacity: 0.35; pointer-events: none; }
+
+/* ---------- pessoa ---------- */
+
+.pessoa-cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--e-4);
+  margin-bottom: var(--e-4);
+}
+
+.pessoa-cabeca h3 { font-size: var(--t-lg); }
+.pessoa-cabeca .ajuda { margin: 2px 0 0; }
+
+.contatos {
+  list-style: none;
+  margin: 0 0 var(--e-4);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+.contatos li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  font-size: var(--t-base);
+  color: var(--tinta-2);
+}
+
+.contatos svg { color: var(--tinta-3); }
+.contatos small { color: var(--tinta-3); }
+
+.observacao {
+  padding: var(--e-3) var(--e-4);
+  margin-bottom: var(--e-4);
+  border-left: 2px solid var(--destaque);
+  background: var(--areia);
+  border-radius: 0 var(--raio-1) var(--raio-1) 0;
+  font-size: var(--t-sm);
+  color: var(--tinta-2);
+}
+
+.botoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.zap { position: relative; }
+
+.zap-numero {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--areia-2);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+/* ---------- interruptor ---------- */
+
+.interruptores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  margin: var(--e-5) 0;
+}
+
+.interruptor {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-1);
+  cursor: pointer;
+  transition: border-color var(--rapido) var(--curva);
+}
+
+.interruptor:hover { border-color: var(--linha-forte); }
+
+.interruptor input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--marca);
+  flex-shrink: 0;
+}
+
+.interruptor span { display: flex; flex-direction: column; }
+.interruptor b { font-size: var(--t-base); font-weight: 600; }
+.interruptor small { font-size: var(--t-sm); color: var(--tinta-3); }
+
+.perigo-texto { color: var(--erro); }
+.perigo-texto:hover { background: var(--erro-fundo); color: var(--erro); }
+
+/* ==========================================================================
+   Celular: a linha deixa de ser linha
+   --------------------------------------------------------------------------
+   Em 390 px não cabe capa + título + dados + preço + corretor na mesma
+   faixa. O título passa a ocupar a largura toda e o preço desce.
+   ========================================================================== */
+
+@media (max-width: 620px) {
+  .linha {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    grid-template-areas:
+      'capa corpo'
+      'fim  fim';
+    column-gap: var(--e-3);
+    row-gap: var(--e-2);
+    align-items: start;
+  }
+
+  .linha-capa { grid-area: capa; height: 48px; }
+  .linha-corpo { grid-area: corpo; }
+  .hora-caixa { grid-area: capa; width: 56px; }
+
+  .linha-titulo {
+    white-space: normal;
+    overflow: visible;
+    line-height: 1.3;
+  }
+
+  .linha-fim {
+    grid-area: fim;
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .linha-valor { text-align: left; }
+  .linha-valor small { display: inline; margin-left: var(--e-2); }
+
+  /* Pílulas e filtros rolam numa faixa só, em vez de empilhar. */
+  .pilulas,
+  .filtros {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: var(--e-1);
+    margin-inline: calc(var(--e-4) * -1);
+    padding-inline: var(--e-4);
+  }
+  .pilulas::-webkit-scrollbar,
+  .filtros::-webkit-scrollbar { display: none; }
+
+  .pilula, .filtro-select { flex-shrink: 0; }
+  .busca { min-width: 190px; }
+
+  .tela-acoes { width: 100%; }
+  .tela-acoes .botao { flex: 1; }
+}

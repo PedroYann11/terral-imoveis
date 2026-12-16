@@ -204,14 +204,14 @@ const ENTRADAS: Entrada[] = [
 
   /* ---------- Crato · venda ---------- */
   {
-    cod: 'TER-063b', titulo: 'Casa de tijolo aparente no Seminário',
+    cod: 'TER-065', titulo: 'Casa de tijolo aparente no Seminário',
     tipo: 'casa', fin: 'venda', preco: 475000, iptu: 940,
     q: 3, su: 1, ban: 3, vg: 2, area: 165, lote: 300,
     bairro: 'Seminário', cidade: 'Crato', endereco: 'Rua Padre Ibiapina, 240',
     lat: -7.2287, lng: -39.4134, dono: 'prop-13', corretor: 'm-dayane',
     desc: 'Casa dos anos 80 bem conservada, com janelão na sala e um pé de manga no quintal que dá sombra na área de trás a tarde toda.',
     dest: ['Quintal com sombra', 'Tijolo aparente', 'Rua arborizada', 'Bem conservada'],
-    pasta: 'ter-063b', nfotos: 5, dias: 143, vis: 659,
+    pasta: 'ter-065', nfotos: 5, dias: 143, vis: 659,
   },
   {
     cod: 'TER-127', titulo: 'Casa de campo em Batateiras',

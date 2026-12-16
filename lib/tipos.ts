@@ -298,6 +298,11 @@ export type Aparencia = {
   taxaAdministracaoPadrao: number
   comissaoVendaPadrao: number
   divisaoCorretorPadrao: number
+  /**
+   * Textos de WhatsApp que o dono reescreveu, por id do catálogo
+   * (`lib/mensagens.ts`). O que não está aqui usa o texto padrão.
+   */
+  mensagens: Record<string, string>
   /** Minutos entre um horário de visita e o próximo. */
   intervaloVisita: number
   /** Datas AAAA-MM-DD sem visita (feriado, agenda cheia). */
