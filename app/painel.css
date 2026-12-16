@@ -469,6 +469,36 @@ a.linha:hover { background: var(--areia); }
   font-variant-numeric: tabular-nums;
 }
 
+/* Pílula que conta algo em atraso: o número pesa, a pílula não grita. */
+.pilula.urgente:not(.ativa) { border-color: var(--erro); color: var(--erro); }
+.pilula.urgente:not(.ativa) b { opacity: 1; }
+
+/* ---------- pessoas ---------- */
+
+.papeis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1);
+  justify-content: flex-end;
+}
+
+.bolha.papel-dono { background: var(--marca); }
+.bolha.papel-inquilino { background: var(--info); }
+.bolha.papel-interessado { background: var(--tinta-3); }
+
+/* Aviso clicável na linha de contexto do topo da tela. */
+.linha-aviso {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--erro);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
 /* ==========================================================================
    Grade de formulário
    ========================================================================== */
@@ -830,6 +860,14 @@ a.linha:hover { background: var(--areia); }
 
 .contatos svg { color: var(--tinta-3); }
 .contatos small { color: var(--tinta-3); }
+
+/* Os mesmos contatos, mas em botões que fazem alguma coisa. */
+.contatos-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin-bottom: var(--e-5);
+}
 
 .observacao {
   padding: var(--e-3) var(--e-4);
