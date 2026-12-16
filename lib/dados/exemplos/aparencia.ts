@@ -16,9 +16,9 @@ export const APARENCIA: Aparencia = {
   sobre:
     'Dez anos abrindo porta no Cariri. Trabalhamos com venda, aluguel e administração de imóveis nas três cidades, com contrato registrado e repasse em dia.',
 
-  telefone: '(88) 3571-0000',
-  whatsapp: '(88) 9 9100-0001',
-  whatsapp2: '(88) 9 9100-0005',
+  telefone: '(88) 3572-4180',
+  whatsapp: '(88) 9 9412-7705',
+  whatsapp2: '(88) 9 9523-9061',
   email: 'contato@exemplo.invalid',
   endereco: 'Av. Padre Cícero, 1.840 — São José, Juazeiro do Norte — CE',
 

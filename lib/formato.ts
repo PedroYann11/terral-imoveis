@@ -181,3 +181,8 @@ export function primeiroNome(nome: string): string {
 export function plural(quantidade: number, singular: string, plural_: string): string {
   return `${quantidade} ${quantidade === 1 ? singular : plural_}`
 }
+
+/** Número com separador de milhar: 1200 → "1.200". */
+export function numero(valor: number): string {
+  return valor.toLocaleString('pt-BR')
+}
