@@ -1,0 +1,423 @@
+'use client'
+
+/**
+ * A PORTA DOS DADOS. As telas só falam com este arquivo.
+ *
+ * Hoje ele serve os exemplos e guarda o que você mexeu no `localStorage`.
+ * Quando o Supabase entrar, é aqui — e só aqui — que as funções passam a
+ * chamar o banco. Nenhuma tela muda.
+ *
+ * O modo é decidido pelo ambiente, como no sistema do escritório:
+ *   com  NEXT_PUBLIC_SUPABASE_URL  →  banco e Auth de verdade;
+ *   sem  ela                       →  demonstração, com os exemplos.
+ */
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { EXEMPLOS } from './exemplos'
+import { hojeISO } from '@/lib/formato'
+import type {
+  Aparencia,
+  Comissao,
+  Contrato,
+  Dados,
+  Imovel,
+  Negocio,
+  Parcela,
+  Pessoa,
+  Repasse,
+  Visita,
+} from '@/lib/tipos'
+
+export const MODO_DEMONSTRACAO = !process.env.NEXT_PUBLIC_SUPABASE_URL
+
+const CHAVE = 'terral:v2'
+
+/* ------------------------------------------------------------------ *
+ *  As ações
+ * ------------------------------------------------------------------ */
+
+export type Acoes = {
+  salvarImovel: (imovel: Imovel) => void
+  novoImovel: (dados: Partial<Imovel>) => Imovel
+  arquivarImovel: (id: string) => void
+  mudarSituacao: (id: string, situacao: Imovel['situacao']) => void
+  alternarDestaque: (id: string) => void
+  registrarVisualizacao: (id: string) => void
+
+  salvarPessoa: (pessoa: Pessoa) => void
+  novaPessoa: (dados: Partial<Pessoa>) => Pessoa
+  arquivarPessoa: (id: string) => void
+
+  marcarVisita: (dados: Omit<Visita, 'id' | 'criadoEm'>) => Visita
+  mudarStatusVisita: (id: string, status: Visita['status']) => void
+  salvarVisita: (visita: Visita) => void
+
+  salvarNegocio: (negocio: Negocio) => void
+  novoNegocio: (dados: Partial<Negocio>) => Negocio
+  moverNegocio: (id: string, etapa: Negocio['etapa']) => void
+
+  salvarContrato: (contrato: Contrato) => void
+  baixarParcela: (id: string) => void
+  reabrirParcela: (id: string) => void
+  pagarRepasse: (id: string) => void
+  receberComissao: (id: string) => void
+
+  salvarAparencia: (aparencia: Aparencia) => void
+  restaurarDemonstracao: () => void
+}
+
+type Caixa = { dados: Dados; acoes: Acoes; carregado: boolean }
+
+const Contexto = createContext<Caixa | null>(null)
+
+/* ------------------------------------------------------------------ *
+ *  O provedor
+ * ------------------------------------------------------------------ */
+
+export function ProvedorDados({ children }: { children: ReactNode }) {
+  // Começa sempre nos exemplos: servidor e navegador renderizam igual.
+  // O que estava salvo entra depois, no efeito — nunca durante a hidratação.
+  const [dados, definir] = useState<Dados>(EXEMPLOS)
+  const [carregado, marcarCarregado] = useState(false)
+
+  useEffect(() => {
+    try {
+      const bruto = window.localStorage.getItem(CHAVE)
+      if (bruto) {
+        const salvo = JSON.parse(bruto) as Partial<Dados>
+        definir((atual) => ({ ...atual, ...salvo }))
+      }
+    } catch {
+      /* cota cheia, modo privado ou JSON velho: segue com os exemplos */
+    }
+    marcarCarregado(true)
+  }, [])
+
+  const guardar = useCallback((proximo: Dados) => {
+    definir(proximo)
+    try {
+      window.localStorage.setItem(CHAVE, JSON.stringify(proximo))
+    } catch {
+      /* sem espaço: a sessão continua, só não sobrevive ao recarregar */
+    }
+  }, [])
+
+  const acoes = useMemo<Acoes>(() => {
+    /** Aplica uma mudança sobre o estado mais recente. */
+    const mudar = (receita: (atual: Dados) => Dados) => {
+      definir((atual) => {
+        const proximo = receita(atual)
+        try {
+          window.localStorage.setItem(CHAVE, JSON.stringify(proximo))
+        } catch {
+          /* ignora */
+        }
+        return proximo
+      })
+    }
+
+    const novoId = (prefixo: string) =>
+      `${prefixo}-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
+
+    return {
+      /* ---------------- imóveis ---------------- */
+      salvarImovel: (imovel) =>
+        mudar((a) => ({ ...a, imoveis: a.imoveis.map((i) => (i.id === imovel.id ? imovel : i)) })),
+
+      novoImovel: (parcial) => {
+        const numeros = EXEMPLOS.imoveis
+          .map((i) => Number(i.codigo.replace(/\D/g, '')))
+          .filter(Number.isFinite)
+        const codigo = `TER-${String(Math.max(...numeros, 100) + 1).padStart(3, '0')}`
+        const imovel: Imovel = {
+          id: novoId('im'),
+          codigo,
+          titulo: 'Imóvel sem título',
+          tipo: 'casa',
+          finalidade: 'venda',
+          situacao: 'pausado',
+          preco: 0,
+          condominio: 0,
+          iptu: 0,
+          quartos: 0,
+          suites: 0,
+          banheiros: 0,
+          vagas: 0,
+          area: 0,
+          areaTerreno: 0,
+          bairro: '',
+          cidade: 'Juazeiro do Norte',
+          endereco: '',
+          lat: -7.2131,
+          lng: -39.3153,
+          descricao: '',
+          destaques: [],
+          fotos: [],
+          proprietarioId: '',
+          corretorId: '',
+          destaque: false,
+          exclusivoAte: null,
+          visualizacoes: 0,
+          criadoEm: hojeISO(),
+          ativo: true,
+          ...parcial,
+        }
+        mudar((a) => ({ ...a, imoveis: [imovel, ...a.imoveis] }))
+        return imovel
+      },
+
+      arquivarImovel: (id) =>
+        mudar((a) => ({
+          ...a,
+          imoveis: a.imoveis.map((i) => (i.id === id ? { ...i, ativo: false } : i)),
+        })),
+
+      mudarSituacao: (id, situacao) =>
+        mudar((a) => ({
+          ...a,
+          imoveis: a.imoveis.map((i) => (i.id === id ? { ...i, situacao } : i)),
+        })),
+
+      alternarDestaque: (id) =>
+        mudar((a) => ({
+          ...a,
+          imoveis: a.imoveis.map((i) => (i.id === id ? { ...i, destaque: !i.destaque } : i)),
+        })),
+
+      registrarVisualizacao: (id) =>
+        mudar((a) => ({
+          ...a,
+          imoveis: a.imoveis.map((i) =>
+            i.id === id ? { ...i, visualizacoes: i.visualizacoes + 1 } : i,
+          ),
+        })),
+
+      /* ---------------- pessoas ---------------- */
+      salvarPessoa: (pessoa) =>
+        mudar((a) => ({ ...a, pessoas: a.pessoas.map((p) => (p.id === pessoa.id ? pessoa : p)) })),
+
+      novaPessoa: (parcial) => {
+        const pessoa: Pessoa = {
+          id: novoId('ps'),
+          nome: '',
+          telefone: '',
+          telefone2: '',
+          email: '',
+          documento: '',
+          papeis: ['interessado'],
+          cidade: 'Juazeiro do Norte',
+          observacao: '',
+          corretorId: '',
+          origem: 'balcao',
+          criadoEm: hojeISO(),
+          ativo: true,
+          ...parcial,
+        }
+        mudar((a) => ({ ...a, pessoas: [pessoa, ...a.pessoas] }))
+        return pessoa
+      },
+
+      arquivarPessoa: (id) =>
+        mudar((a) => ({
+          ...a,
+          pessoas: a.pessoas.map((p) => (p.id === id ? { ...p, ativo: false } : p)),
+        })),
+
+      /* ---------------- visitas ---------------- */
+      marcarVisita: (parcial) => {
+        const visita: Visita = { ...parcial, id: novoId('vs'), criadoEm: hojeISO() }
+        mudar((a) => ({ ...a, visitas: [visita, ...a.visitas] }))
+        return visita
+      },
+
+      mudarStatusVisita: (id, status) =>
+        mudar((a) => ({
+          ...a,
+          visitas: a.visitas.map((v) => (v.id === id ? { ...v, status } : v)),
+        })),
+
+      salvarVisita: (visita) =>
+        mudar((a) => ({ ...a, visitas: a.visitas.map((v) => (v.id === visita.id ? visita : v)) })),
+
+      /* ---------------- negócios ---------------- */
+      salvarNegocio: (negocio) =>
+        mudar((a) => ({
+          ...a,
+          negocios: a.negocios.map((n) => (n.id === negocio.id ? negocio : n)),
+        })),
+
+      novoNegocio: (parcial) => {
+        const negocio: Negocio = {
+          id: novoId('ng'),
+          imovelId: '',
+          pessoaId: '',
+          corretorId: '',
+          etapa: 'interesse',
+          valorProposta: 0,
+          valorFechado: 0,
+          comissaoPercentual: EXEMPLOS.aparencia.comissaoVendaPadrao,
+          divisaoCorretorPercentual: EXEMPLOS.aparencia.divisaoCorretorPadrao,
+          motivoPerda: '',
+          observacao: '',
+          abertoEm: hojeISO(),
+          fechadoEm: null,
+          ativo: true,
+          ...parcial,
+        }
+        mudar((a) => ({ ...a, negocios: [negocio, ...a.negocios] }))
+        return negocio
+      },
+
+      /**
+       * Mover para "fechado" não é só trocar a etapa: gera a comissão.
+       * É a mesma conta que a tela do financeiro mostra — por isso mora
+       * aqui, e não na tela.
+       */
+      moverNegocio: (id, etapa) =>
+        mudar((a) => {
+          const negocio = a.negocios.find((n) => n.id === id)
+          if (!negocio) return a
+
+          const hoje = hojeISO()
+          const fechando = etapa === 'fechado' && negocio.etapa !== 'fechado'
+          const valorFechado = fechando
+            ? negocio.valorProposta ||
+              a.imoveis.find((i) => i.id === negocio.imovelId)?.preco ||
+              0
+            : negocio.valorFechado
+
+          const atualizado: Negocio = {
+            ...negocio,
+            etapa,
+            valorFechado,
+            fechadoEm: etapa === 'fechado' || etapa === 'perdido' ? hoje : null,
+          }
+
+          let comissoes: Comissao[] = a.comissoes
+          let imoveis = a.imoveis
+
+          if (fechando) {
+            const total = Math.round((valorFechado * negocio.comissaoPercentual) / 100)
+            const doCorretor = Math.round((total * negocio.divisaoCorretorPercentual) / 100)
+            comissoes = [
+              {
+                id: `cm-${negocio.id.slice(3)}`,
+                negocioId: negocio.id,
+                corretorId: negocio.corretorId,
+                valorTotal: total,
+                parteCorretora: total - doCorretor,
+                parteCorretor: doCorretor,
+                status: 'prevista',
+                competencia: hoje.slice(0, 7),
+                recebidaEm: null,
+              },
+              ...a.comissoes.filter((c) => c.negocioId !== negocio.id),
+            ]
+            imoveis = a.imoveis.map((i) =>
+              i.id === negocio.imovelId ? { ...i, situacao: 'vendido' as const } : i,
+            )
+          }
+
+          return {
+            ...a,
+            imoveis,
+            comissoes,
+            negocios: a.negocios.map((n) => (n.id === id ? atualizado : n)),
+          }
+        }),
+
+      /* ---------------- locação e dinheiro ---------------- */
+      salvarContrato: (contrato) =>
+        mudar((a) => ({
+          ...a,
+          contratos: a.contratos.map((c) => (c.id === contrato.id ? contrato : c)),
+        })),
+
+      /** Dar baixa cria o repasse: o dinheiro do proprietário segue junto. */
+      baixarParcela: (id) =>
+        mudar((a) => {
+          const parcela = a.parcelas.find((p) => p.id === id)
+          if (!parcela || parcela.status === 'paga') return a
+          const contrato = a.contratos.find((c) => c.id === parcela.contratoId)
+          if (!contrato) return a
+
+          const hoje = hojeISO()
+          const taxa = Math.round((parcela.valor * contrato.taxaAdministracao) / 100)
+          const repasse: Repasse = {
+            id: `rp-${parcela.id.slice(3)}`,
+            contratoId: contrato.id,
+            competencia: parcela.competencia,
+            valorAluguel: parcela.valor,
+            valorTaxa: taxa,
+            valorRepassado: parcela.valor - taxa,
+            status: 'previsto',
+            pagoEm: null,
+          }
+
+          return {
+            ...a,
+            parcelas: a.parcelas.map((p): Parcela =>
+              p.id === id ? { ...p, status: 'paga', pagoEm: hoje } : p,
+            ),
+            repasses: [repasse, ...a.repasses.filter((r) => r.id !== repasse.id)],
+          }
+        }),
+
+      reabrirParcela: (id) =>
+        mudar((a) => {
+          const parcela = a.parcelas.find((p) => p.id === id)
+          if (!parcela) return a
+          const vencida = parcela.vencimento < hojeISO()
+          return {
+            ...a,
+            parcelas: a.parcelas.map((p): Parcela =>
+              p.id === id
+                ? { ...p, status: vencida ? 'atrasada' : 'aberta', pagoEm: null }
+                : p,
+            ),
+            repasses: a.repasses.filter((r) => r.id !== `rp-${parcela.id.slice(3)}`),
+          }
+        }),
+
+      pagarRepasse: (id) =>
+        mudar((a) => ({
+          ...a,
+          repasses: a.repasses.map((r) =>
+            r.id === id ? { ...r, status: 'pago' as const, pagoEm: hojeISO() } : r,
+          ),
+        })),
+
+      receberComissao: (id) =>
+        mudar((a) => ({
+          ...a,
+          comissoes: a.comissoes.map((c) =>
+            c.id === id ? { ...c, status: 'recebida' as const, recebidaEm: hojeISO() } : c,
+          ),
+        })),
+
+      /* ---------------- aparência ---------------- */
+      salvarAparencia: (aparencia) => mudar((a) => ({ ...a, aparencia })),
+
+      restaurarDemonstracao: () => {
+        try {
+          window.localStorage.removeItem(CHAVE)
+        } catch {
+          /* ignora */
+        }
+        definir(EXEMPLOS)
+      },
+    }
+  }, [guardar])
+
+  const caixa = useMemo<Caixa>(() => ({ dados, acoes, carregado }), [dados, acoes, carregado])
+
+  return <Contexto.Provider value={caixa}>{children}</Contexto.Provider>
+}
+
+/** Os dados crus, sem corte de permissão. Use `usePainel()` nas telas do painel. */
+export function useArmazem(): Caixa {
+  const caixa = useContext(Contexto)
+  if (!caixa) throw new Error('useArmazem precisa estar dentro de <ProvedorDados>')
+  return caixa
+}

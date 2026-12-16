@@ -1,31 +1,60 @@
 import './globals.css'
-import type { Metadata } from 'next'
-import Aviso from '@/components/Aviso'
-import { Loja } from '@/lib/useLoja'
+import type { Metadata, Viewport } from 'next'
+import { Fraunces, Inter } from 'next/font/google'
+import { ProvedorDados } from '@/lib/dados/armazem'
+import { ProvedorSessao } from '@/lib/dados/sessao'
+import Tema from '@/components/base/Tema'
+
+/**
+ * Fraunces no título, Inter no texto.
+ *
+ * A serifa é a decisão de identidade: imobiliária vende confiança e
+ * permanência, e uma grotesca pura deixa a página com cara de startup.
+ * A Fraunces tem eixo ótico, então o título grande fica com serifa mais
+ * fina e o texto pequeno mais robusto, sozinho.
+ */
+const titulo = Fraunces({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['500', '600', '700'],
+  axes: ['SOFT', 'WONK', 'opsz'],
+  variable: '--fonte-titulo',
+})
+
+const texto = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+  variable: '--fonte-texto',
+})
 
 export const metadata: Metadata = {
-  title: 'Terral Imóveis — casas, apartamentos e terrenos no Cariri',
+  title: {
+    default: 'Terral Imóveis — casas, apartamentos e terrenos no Cariri',
+    template: '%s · Terral Imóveis',
+  },
   description:
-    'Imóveis à venda e para alugar em Juazeiro do Norte, Crato e Barbalha. Veja no mapa e marque a visita.',
+    'Venda e aluguel de imóveis em Juazeiro do Norte, Crato e Barbalha. Veja a ficha completa, o mapa e marque a visita.',
+  // Demonstração: nada disto deve aparecer em busca.
+  robots: { index: false, follow: false },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#1c3d54',
+  width: 'device-width',
+  initialScale: 1,
 }
 
 export default function LayoutRaiz({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* Se preferir rodar 100% offline, remova esta linha: as famílias de
-            reserva em globals.css já seguram o layout. */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`}>
       <body>
-        <Loja />
-        {children}
-        <Aviso />
+        <ProvedorDados>
+          <ProvedorSessao>
+            <Tema />
+            {children}
+          </ProvedorSessao>
+        </ProvedorDados>
       </body>
     </html>
   )
