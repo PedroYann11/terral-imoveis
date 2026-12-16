@@ -1544,3 +1544,269 @@ a.linha:hover { background: var(--areia); }
 .sem-acesso p { margin: 0 0 var(--e-4); color: var(--tinta-2); }
 .sem-acesso .nota { text-align: left; margin-inline: auto; }
 .sem-acesso .botao { margin-top: var(--e-2); }
+
+/* ==========================================================================
+   Aparência: o que o cliente edita sozinho
+   ========================================================================== */
+
+/* ---------- escolher cor ---------- */
+
+.escolher-cor {
+  display: flex;
+  gap: var(--e-2);
+  align-items: stretch;
+}
+
+.escolher-cor input[type='color'] {
+  width: 54px;
+  flex-shrink: 0;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.escolher-cor input[type='text'],
+.escolher-cor input:not([type='color']) {
+  font-family: var(--fonte-mono, ui-monospace, monospace);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- prévia das cores ---------- */
+
+.previa {
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-2);
+  background: var(--papel);
+}
+
+.previa header {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  background: var(--previa-marca);
+  color: #fff;
+}
+
+.previa header b { font-family: var(--fonte-titulo); font-size: var(--t-md); }
+.previa header small { margin-left: auto; opacity: 0.75; font-size: var(--t-sm); }
+
+.previa-logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--raio-1);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.previa-corpo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-4);
+}
+
+.previa-preco {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  color: var(--previa-destaque);
+}
+
+.previa-botoes { display: flex; gap: var(--e-2); }
+
+.previa-botao {
+  padding: 0 var(--e-4);
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--raio-1);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: #fff;
+}
+
+.previa-botao.destaque { background: var(--previa-destaque); }
+.previa-botao.marca { background: var(--previa-marca); }
+
+/* ---------- chave liga/desliga ---------- */
+
+.chave {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.chave input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chave > span {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--linha-forte);
+  transition: background var(--rapido) var(--curva);
+}
+
+.chave > span::after {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 3px;
+  border-radius: 50%;
+  background: var(--papel);
+  box-shadow: var(--sombra-1);
+  transition: transform var(--rapido) var(--curva);
+}
+
+.chave input:checked + span { background: var(--marca); }
+.chave input:checked + span::after { transform: translateX(18px); }
+.chave input:focus-visible + span { box-shadow: 0 0 0 3px var(--marca-vidro); }
+
+.chave-rotulada {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-3);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+/* ---------- horários ---------- */
+
+.horarios { list-style: none; margin: 0; padding: 0; }
+
+.horarios li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3) 0;
+}
+
+.horarios li + li { border-top: 1px solid var(--linha); }
+.horarios li > b { min-width: 86px; font-size: var(--t-base); font-weight: 600; }
+.horarios li.fechado > b { color: var(--tinta-3); }
+
+.horario-horas {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin-left: auto;
+}
+
+.horario-horas input {
+  width: 150px;
+  padding: 0 var(--e-3);
+  height: 38px;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-1);
+  background: var(--papel);
+  font-size: var(--t-base);
+}
+
+.horario-horas i { font-style: normal; font-size: var(--t-sm); color: var(--tinta-3); }
+
+/* ---------- depoimentos ---------- */
+
+.depoimentos { list-style: none; margin: 0 0 var(--e-4); padding: 0; }
+
+.depoimentos li {
+  padding: var(--e-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-2);
+  background: var(--papel);
+}
+
+.depoimentos li + li { margin-top: var(--e-3); }
+.depoimentos li.rascunho { background: var(--areia); border-style: dashed; }
+.depoimentos .botoes-linha { margin-top: var(--e-3); justify-content: space-between; }
+
+/* ---------- textos do WhatsApp ---------- */
+
+.textos { list-style: none; margin: 0; padding: 0; }
+
+.textos li + li {
+  margin-top: var(--e-4);
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--linha);
+}
+
+.texto-topo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-3);
+  margin-bottom: var(--e-2);
+}
+
+.texto-topo b { font-size: var(--t-base); font-weight: 600; }
+.texto-topo small { color: var(--tinta-3); font-size: var(--t-sm); }
+.texto-topo .botao { margin-left: auto; flex-shrink: 0; }
+
+.textos textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-1);
+  background: var(--papel);
+  font: inherit;
+  font-size: var(--t-base);
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color var(--rapido) var(--curva), box-shadow var(--rapido) var(--curva);
+}
+
+.textos textarea:focus {
+  outline: none;
+  border-color: var(--marca);
+  box-shadow: 0 0 0 3px var(--marca-vidro);
+}
+
+.texto-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1);
+  margin-top: var(--e-2);
+}
+
+.texto-campos code {
+  padding: 2px var(--e-2);
+  border-radius: var(--raio-1);
+  background: var(--areia);
+  color: var(--tinta-2);
+  font-size: var(--t-xs);
+}
+
+.texto-previa {
+  margin: var(--e-2) 0 0;
+  padding: var(--e-3) var(--e-4);
+  border-left: 3px solid var(--marca);
+  border-radius: 0 var(--raio-1) var(--raio-1) 0;
+  background: var(--areia);
+  font-size: var(--t-sm);
+  color: var(--tinta-2);
+  line-height: 1.5;
+}
+
+@media (max-width: 620px) {
+  .horarios li { flex-wrap: wrap; }
+  .horario-horas { width: 100%; margin-left: 0; }
+  .horario-horas input { flex: 1; width: auto; }
+}
