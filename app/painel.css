@@ -541,6 +541,10 @@ a.linha:hover { background: var(--areia); }
   .bloco-topo { padding: var(--e-3) var(--e-4); }
   .linha { padding: var(--e-3) var(--e-4); }
 
+  /* As nove entradas dividem a largura da tela em partes iguais. Nenhuma
+     empurra a barra para fora: `flex: 1 1 0` com `min-width: 0` deixa cada
+     uma encolher, senão o menu fica mais largo que o telefone e arrasta a
+     página inteira junto. */
   .rodape-menu {
     position: fixed;
     left: 0;
@@ -548,7 +552,8 @@ a.linha:hover { background: var(--areia); }
     bottom: 0;
     z-index: 50;
     display: flex;
-    padding: var(--e-1) var(--e-1) calc(var(--e-1) + env(safe-area-inset-bottom));
+    max-width: 100%;
+    padding: var(--e-1) 2px calc(var(--e-1) + env(safe-area-inset-bottom));
     background: var(--marca);
     overflow-x: auto;
     scrollbar-width: none;
@@ -556,17 +561,18 @@ a.linha:hover { background: var(--areia); }
   .rodape-menu::-webkit-scrollbar { display: none; }
 
   .rodape-item {
-    flex: 1 0 auto;
-    min-width: 60px;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: var(--e-2) var(--e-2);
+    padding: var(--e-2) 1px;
     border-radius: var(--raio-1);
     color: #ffffffa8;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .rodape-item.atual { color: #fff; background: #ffffff1f; }

@@ -463,6 +463,13 @@ select.entrada {
   transform: translate(0, 0);
 }
 
+/* No telefone não existe passar o mouse, então a dica nunca apareceria —
+   mas continuava ocupando 260px invisíveis à direita e arrastava a página
+   inteira para o lado. Onde não há mouse, ela sai do caminho. */
+@media (hover: none) {
+  [data-dica]::after { display: none; }
+}
+
 /* ==========================================================================
    Aviso de demonstração
    ========================================================================== */
@@ -786,14 +793,21 @@ select.entrada {
   border-radius: 3px;
 }
 
+/* Doze meses não cabem lado a lado num telefone sem virar risco ilegível.
+   Então a grade arrasta para o lado e cada mês guarda 40px: no computador
+   sobra espaço e as colunas crescem juntas; no celular o dedo empurra. */
 .colunas-grade {
   display: flex;
   align-items: flex-end;
   gap: var(--e-2);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
+.colunas-grade::-webkit-scrollbar { display: none; }
+
 .coluna {
-  flex: 1;
+  flex: 1 0 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
