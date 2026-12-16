@@ -258,8 +258,9 @@ function montarNegocios(): Negocio[] {
 
   const fechados: Negocio[] = NEGOCIOS_FECHADOS.map(
     ([imovelId, pessoaId, corretorId, valor], n) => {
-      // As duas vendas recentes não estão no histórico: usam a data do imóvel.
-      const fechadoEm = VENDIDOS_EM[imovelId] ?? somarDias(HOJE, imovelId === 'ter-091' ? -205 : -171)
+      // As duas vendas fora do histórico: uma antiga e a do mês corrente —
+      // sem ela o painel abriria com o mês zerado e pareceria parado.
+      const fechadoEm = VENDIDOS_EM[imovelId] ?? somarDias(HOJE, imovelId === 'ter-091' ? -205 : -8)
       // Comissão varia um pouco: nem toda venda sai na tabela.
       const variacao = [6, 6, 5, 6, 6.5, 6, 5.5, 6, 6, 5, 6, 6, 6, 6.5][n]
       return {
