@@ -57,10 +57,15 @@ export default function TelaFinanceiro() {
   // O mês corrente comparado com o mês passado no mesmo dia: comparar 16
   // dias contra 30 mostraria uma queda que não existe.
   const mesPassado = competenciaDe(somarMeses(hoje, -1))
-  const entrouMes = comissaoRecebidaNoMes(dados, mes) + taxaRecebidaNoMes(dados, mes)
+
+  // A taxa de aluguel é da casa. Para o corretor, só a comissão dele —
+  // senão o número diria que ele ganhou algo que não ganhou.
+  const souDono = pode('ver-tudo')
+  const entrouMes =
+    comissaoRecebidaNoMes(dados, mes) + (souDono ? taxaRecebidaNoMes(dados, mes) : 0)
   const entrouMesPassado =
     comissaoRecebidaNoMes(dados, mesPassado, diaDeHoje) +
-    taxaRecebidaNoMes(dados, mesPassado, diaDeHoje)
+    (souDono ? taxaRecebidaNoMes(dados, mesPassado, diaDeHoje) : 0)
 
   const comissoesPrevistas = dados.comissoes.filter((c) => c.status === 'prevista')
   const aReceber = comissoesPrevistas.reduce((s, c) => s + c.valorTotal, 0)
@@ -122,8 +127,6 @@ export default function TelaFinanceiro() {
     return dados.imoveis.find((i) => i.id === negocio?.imovelId)?.titulo ?? 'Imóvel'
   }
 
-  const souDono = pode('ver-tudo')
-
   return (
     <Tela
       titulo="Financeiro"
@@ -151,15 +154,19 @@ export default function TelaFinanceiro() {
 
       <Numeros>
         <Numero
-          rotulo="Entrou no mês"
+          rotulo={souDono ? 'Entrou no mês' : 'Sua comissão no mês'}
           valor={valorCurto(entrouMes)}
           atual={entrouMes}
           anterior={entrouMesPassado}
           contra={`que o mês passado até o dia ${diaDeHoje}`}
-          dica="Comissão de venda mais taxa de aluguel, pelo dia em que o dinheiro caiu."
+          dica={
+            souDono
+              ? 'Comissão de venda mais taxa de aluguel, pelo dia em que o dinheiro caiu.'
+              : 'A sua parte das comissões, pelo dia em que o dinheiro caiu.'
+          }
         />
         <Numero
-          rotulo="Comissão a receber"
+          rotulo={souDono ? 'Comissão a receber' : 'Sua comissão a receber'}
           valor={valorCurto(aReceber)}
           rodape={plural(comissoesPrevistas.length, 'venda esperando', 'vendas esperando')}
           dica="Vendas fechadas cuja comissão ainda não caiu. Costuma cair na escritura."

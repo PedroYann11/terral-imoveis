@@ -1518,3 +1518,29 @@ a.linha:hover { background: var(--areia); }
   .linha-valor { text-align: left; margin-right: auto; }
   .linha-valor small { display: inline; margin-left: var(--e-2); }
 }
+
+/* ==========================================================================
+   Recusa de acesso
+   ========================================================================== */
+
+.sem-acesso {
+  max-width: 54ch;
+  margin: var(--e-9) auto;
+  padding: var(--e-7) var(--e-6);
+  text-align: center;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-2);
+  box-shadow: var(--sombra-1);
+}
+
+.sem-acesso svg { color: var(--alerta); }
+
+.sem-acesso h1 {
+  margin: var(--e-3) 0 var(--e-2);
+  font-size: var(--t-xl);
+}
+
+.sem-acesso p { margin: 0 0 var(--e-4); color: var(--tinta-2); }
+.sem-acesso .nota { text-align: left; margin-inline: auto; }
+.sem-acesso .botao { margin-top: var(--e-2); }
