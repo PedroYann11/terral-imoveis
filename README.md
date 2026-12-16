@@ -1,33 +1,57 @@
 # Terral Imóveis
 
-Site + painel administrativo de uma imobiliária fictícia do Cariri cearense
-(Juazeiro do Norte, Crato e Barbalha). **Projeto de portfólio**: não existe
-backend. Os dados nascem em `lib/store.ts` e persistem no `localStorage` do
-navegador — o que você fizer no painel aparece no site na hora e continua lá
-depois de recarregar.
+Site e painel administrativo de uma corretora de imóveis do Cariri cearense
+(Juazeiro do Norte, Crato e Barbalha). É uma **demonstração**: imóveis,
+pessoas, telefones e valores são inventados, e não há banco de dados — tudo
+nasce em `lib/dados/exemplos/` e fica no `localStorage` do navegador, na chave
+`terral:v2`.
 
-Next.js 14 (App Router) · TypeScript · CSS puro com variáveis · Leaflet.
-
----
-
-## Rodar
+Next.js 16 · React 19 · TypeScript · CSS puro com variáveis · Motion · Leaflet.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
+npm run dev        # http://localhost:3000
+npm run build      # produção
 ```
 
-Para gerar a versão de produção:
+---
 
-```bash
-npm run build
-npm start
-```
+## As duas metades
 
-> Durante o build, o Next tenta otimizar a folha de estilo do Google Fonts.
-> Sem internet ele apenas avisa e segue — as famílias de reserva declaradas em
-> `globals.css` seguram o layout. Para rodar 100% offline, apague o `<link>`
-> do Google Fonts em `app/layout.tsx`.
+**O site** (`/`) é da corretora: capa com os imóveis em destaque, busca,
+lista com filtros no endereço, ficha com galeria e mapa, e visita marcada na
+hora.
+
+**O painel** (`/painel`) é o trabalho do dia: imóveis e fotos, pessoas,
+agenda de visitas, funil de venda, locação com carnê e repasse, financeiro
+mês a mês, aparência do site e equipe.
+
+Os dois são a mesma base. Visita pedida no site aparece na agenda do painel
+antes de a página terminar de rolar; cor trocada no painel muda o site no
+mesmo segundo.
+
+---
+
+## Roteiro de teste
+
+1. **Capa** — a foto grande troca sozinha a cada 7 segundos; a tira embaixo
+   escolhe qual. Passe o mouse e ela para.
+2. **Marcar visita** — abra um imóvel, escolha dia e hora, preencha nome e
+   WhatsApp, peça a visita. Depois abra `/painel/visitas`: ela está lá.
+3. **Vender** — em `/painel/negocios`, abra um negócio em proposta e registre
+   a venda. O imóvel vira "vendido" em `/painel/imoveis` e a comissão entra em
+   `/painel/financeiro`.
+4. **Carnê** — em `/painel/locacao`, abra um contrato, aba Carnê, dê baixa numa
+   parcela: nasce o repasse ao proprietário, que aparece no financeiro. O botão
+   de imprimir gera um carnê A4 limpo.
+5. **Trocar de papel** — a pílula escura no canto troca quem está olhando.
+   Como **corretor**, só a carteira dele; como **atendimento**, nenhum valor.
+   Tente abrir `/painel/financeiro` pelo endereço: o painel recusa.
+6. **Aparência** — em `/painel/aparencia`, mude a cor de destaque e o nome, e
+   salve. Volte para o site.
+7. **Celular** — tudo isso a 390 px de largura.
+
+Para voltar à demonstração original, limpe o `localStorage` do site.
 
 ---
 
@@ -35,83 +59,85 @@ npm start
 
 ```
 app/
-  layout.tsx              fontes, <Loja /> (hidrata localStorage + tema), <Aviso />
-  globals.css             TODO o sistema visual: tokens, componentes, animação do herói
-  icon.svg                favicon
-  (site)/
-    layout.tsx            cabeçalho + rodapé do site público
-    page.tsx              home: herói, destaques, mapa, passo a passo
-    imoveis/page.tsx      busca com filtros e alternância lista/mapa
-    imoveis/[id]/page.tsx galeria, ficha, mapa do endereço e marcação de visita
-  admin/
-    layout.tsx            estrutura do painel
-    page.tsx              resumo: KPIs, gráficos, mais procurados, próximas visitas
-    imoveis/page.tsx      CRUD da carteira
-    visitas/page.tsx      agenda, agrupada por dia
-    aparencia/page.tsx    cores da marca, dias de atendimento, datas bloqueadas
+  layout.tsx                  fontes, provedores, tema
+  globals.css                 o sistema visual: cor, espaço, forma, movimento
+  site.css · painel.css       o site público e o painel
+  (site)/                     capa, lista, ficha do imóvel, contato
+  painel/                     início, imóveis, pessoas, visitas, negócios,
+                              locação, financeiro, aparência, equipe
 
 components/
-  PlantaViva.tsx          a casa que se monta em camadas (elemento assinatura)
-  Parallax.tsx            translateY no scroll, respeitando prefers-reduced-motion
-  Revelar.tsx             revelação por IntersectionObserver
-  Cabecalho.tsx / Rodape.tsx
-  CartaoImovel.tsx        cartão reaproveitado em home, busca e painel
-  Mapa.tsx                Leaflet cru, carregado só no navegador
-  MapaImoveis.tsx         lista + mapa sincronizados nos dois sentidos
-  AgendarVisita.tsx       agenda, validação e confirmação com o gradiente da marca
-  Aviso.tsx               aviso flutuante único, chamável de qualquer lugar
-  painel/
-    BarraLateral.tsx      sidebar no desktop, barra inferior no celular
-    Graficos.tsx          rosca e linha com área, SVG à mão
-    EditorImovel.tsx      formulário inline com upload de fotos
+  base/                       peças dos dois lados (folha, abas, ícones,
+                              gráficos, mapa, tema)
+  painel/                     barra lateral, telas e fichas do painel
+  site/                       cabeçalho, herói, busca, cartão, marcar visita
 
 lib/
-  store.ts                estado, seed do Cariri e todas as ações
-  useLoja.tsx             hook (useSyncExternalStore) + aplicação do tema
-  tipos.ts                Imovel, Visita, Disponibilidade, Tema
-  masks.ts                telefone, moeda, datas
-  agenda.ts               horários livres de um dia
-  imagem.ts               corte 4:3 e redimensionamento em canvas
-  fotos.ts                fotos de demonstração geradas em SVG
+  tipos.ts                    o vocabulário inteiro
+  acesso.ts                   permissão num lugar só
+  agenda.ts                   horário de visita num lugar só
+  vitrine.ts                  o que o site público pode ver
+  mensagens.ts                catálogo de textos de WhatsApp
+  consultas.ts · formato.ts   contas e formatação
+  fotos.ts · imagem.ts        acervo de fotos e corte no navegador
+  dados/
+    armazem.tsx               os dados e as ações
+    sessao.tsx                quem está olhando
+    painel.ts                 o que as telas do painel usam
+    exemplos/                 a demonstração
 ```
 
 ---
 
-## Padrões do manual, e onde eles estão
+## As quatro decisões que sustentam o resto
 
-| Padrão | Adaptação |
-|---|---|
-| 1 — Hero SVG animado | Uma casa em traço de prancheta se levanta em 8 camadas (terreno → laje → alvenaria → cobertura → esquadrias → luz → vegetação → cotas), ciclo de 14 s, e se desmonta na mesma ordem. Parallax de 0,06 no scroll. |
-| 2 — Tema por variáveis CSS | Tudo em `:root`. O painel escreve `--primaria` e `--destaque` com `setProperty` e o site inteiro muda em tempo real. |
-| 3 — Sidebar responsiva | Um componente só. Abaixo de 720 px vira `position: fixed; bottom: 0`, só ícones. |
-| 4 — CRUD | Foto + título + preço, toggle "No ar / Reservado" em um clique, editar expande formulário inline, upload corta em 4:3 no canvas, arquivar é `ativo: false` (nunca apaga). |
-| 5 — Dashboard SVG | Rosca com `stroke-dasharray`/`stroke-dashoffset`; linha com área em `<linearGradient>`. KPI da carteira em gradiente. |
-| 6 — Agendamento | Disponibilidade por dia da semana + bloqueio de datas específicas. Quando não há horário, a tela explica o motivo e oferece o próximo dia com vaga. |
-| 7 — Máscaras | `(88) 9 9271-7158` reaproveitada tal e qual, mais moeda e datas. |
-| 8 — Confirmação | Visita marcada devolve cartão no gradiente da marca com número de protocolo. |
-| 9 — Fallback | `FOTO_RESERVA`, centro do mapa de reserva, `?? padrão` em toda leitura do store. |
+**Duas portas.** Nenhuma tela conversa com dado cru: tudo passa por
+`lib/dados/armazem.tsx` (dados) e `lib/dados/sessao.tsx` (quem está logado).
+Trocar a demonstração por Supabase é trocar esses dois arquivos, sem tocar em
+tela nenhuma.
+
+**Permissão num lugar só.** `lib/acesso.ts` decide o que cada nível (dono,
+corretor, atendimento) vê, e cada tela recebe os dados **já cortados**.
+Filtrar no navegador não é segurança — quando o banco entrar, a RLS repete
+exatamente estas regras, e ela é que vale.
+
+**A agenda num lugar só.** `lib/agenda.ts` desenha os horários livres e recusa
+a gravação. A mesma função serve o painel e o site, então horário que some de
+um some do outro.
+
+**A vitrine é uma lista branca.** `lib/vitrine.ts` recorta o que vai para a
+rua: sem proprietário, sem corretor, sem contrato, sem comissão, e o endereço
+vira bairro e cidade. Com banco, isso vira uma função `SECURITY DEFINER` com
+as mesmas colunas.
 
 ---
 
-## Adaptar para outro negócio
+## Fotos
 
-1. **Cores:** troque os hex em `:root` (`app/globals.css`) e em `TEMA_PADRAO`
-   (`lib/store.ts`). Nada de cor solta em componente.
-2. **Marca:** o SVG da casinha aparece em `Cabecalho.tsx`, `BarraLateral.tsx` e
-   `app/icon.svg`.
-3. **Elemento do herói:** reescreva `PlantaViva.tsx` mantendo a estrutura — cada
-   `<g className="camada">` é uma etapa, e o CSS já escalona os atrasos até 8.
-4. **Dados:** `IMOVEIS_INICIAIS` e `VISITAS_INICIAIS` em `lib/store.ts`.
-5. **Fotos:** troque `lib/fotos.ts` por imagens em `public/` se quiser fotos
-   reais. Elas são SVG gerado em código de propósito — abrem offline e nunca
-   dependem de link de CDN que expira.
+72 fotos livres do Unsplash em `public/fotos/acervo/`, separadas por cena
+(fachada, sala, quarto, cozinha, banheiro, comercial, rural, terreno) e
+distribuídas por um roteiro de cada tipo de imóvel. Cada uma tem uma redução
+de 560 px em `acervo/p/`, que é a que entra nas listas. A origem de cada
+arquivo está em `public/fotos/CREDITOS.md`. **Nenhuma é de imóvel real de
+terceiros.**
 
 ---
 
 ## Limites conscientes
 
-- Sem banco, sem autenticação: `/admin` é público, é uma demonstração.
-- As fotos ficam no `localStorage` como data-URI. Cabem umas dezenas; passou
-  disso, o navegador recusa e o app segue só com a memória da sessão.
-- WhatsApp e e-mail do rodapé simulam o envio com um aviso, sem integração.
-- Datas e horários usam o fuso do navegador.
+- Sem banco e sem autenticação: `/painel` é público, é uma demonstração. A
+  recusa por nível existe e funciona, mas é no navegador.
+- Foto enviada pelo painel é reduzida no navegador e guardada como data-URI.
+  Cabem algumas dezenas; passou disso, o navegador recusa.
+- O sistema **nunca envia** mensagem: abre o WhatsApp com o texto digitado e
+  quem decide mandar é a pessoa.
+- Datas contam no fuso de Fortaleza.
+
+---
+
+## Se o contrato fechar
+
+Banco no projeto Supabase existente, em schema próprio (`imoveis`), com
+`tenant_id` em toda tabela e RLS por `is_member(tenant_id)`. Fotos em bucket
+privado no Cloudflare R2, com link assinado — trocando só `caminhoDaFoto()`
+em `lib/fotos.ts`.
