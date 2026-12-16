@@ -899,6 +899,135 @@ a.linha:hover { background: var(--areia); }
 .perigo-texto:hover { background: var(--erro-fundo); color: var(--erro); }
 
 /* ==========================================================================
+   Agenda de visitas
+   ========================================================================== */
+
+.dia-grupo + .dia-grupo { border-top: 1px solid var(--linha); }
+
+.dia-cabeca {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-2);
+  margin: 0;
+  padding: var(--e-3) var(--e-5) var(--e-2);
+  background: var(--areia);
+  font-family: var(--fonte-titulo);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.dia-cabeca small {
+  font-family: var(--fonte-texto);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  color: var(--tinta-3);
+}
+
+/* O alvo clicável dentro de uma linha que também tem botões próprios. */
+.linha-alvo {
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--raio-1);
+}
+
+.linha-alvo:hover .linha-titulo { text-decoration: underline; }
+
+.acoes-linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e-2);
+}
+
+/* ---------- escolher dia e hora ---------- */
+
+.dias {
+  display: flex;
+  gap: var(--e-2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: var(--e-2);
+}
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+  width: 60px;
+  padding: var(--e-2) 0;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-1);
+  background: var(--papel);
+  cursor: pointer;
+  transition:
+    border-color var(--rapido) var(--curva),
+    background var(--rapido) var(--curva);
+}
+
+.dia b { font-size: var(--t-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.dia small { font-size: 10px; color: var(--tinta-3); text-transform: lowercase; }
+.dia:hover { border-color: var(--marca); }
+
+.dia.ativo {
+  border-color: var(--marca);
+  background: var(--marca);
+  color: var(--sobre-marca);
+}
+.dia.ativo small { color: inherit; opacity: 0.75; }
+
+.vagas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.vaga {
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-pilula);
+  background: var(--papel);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color var(--rapido) var(--curva),
+    background var(--rapido) var(--curva);
+}
+
+.vaga:hover:not(:disabled) { border-color: var(--marca); }
+
+.vaga.ativa {
+  border-color: var(--marca);
+  background: var(--marca);
+  color: var(--sobre-marca);
+}
+
+.vaga.ocupada {
+  color: var(--tinta-3);
+  opacity: 0.65;
+  background: var(--areia);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.alerta-nota {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  border-left-color: var(--alerta);
+  color: var(--alerta);
+}
+
+/* ==========================================================================
    Celular: a linha deixa de ser linha
    --------------------------------------------------------------------------
    Em 390 px não cabe capa + título + dados + preço + corretor na mesma
