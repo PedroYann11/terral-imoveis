@@ -27,6 +27,7 @@ export function Numero({
   subirEBom = true,
   dica,
   rodape,
+  contra = 'que o mês passado',
 }: {
   rotulo: string
   /** Já formatado: "R$ 48.200", "14", "9,2%". */
@@ -37,6 +38,8 @@ export function Numero({
   subirEBom?: boolean
   dica?: string
   rodape?: ReactNode
+  /** Contra o que está comparando. Padrão: o mês passado. */
+  contra?: string
 }) {
   const comparar = atual !== undefined && anterior !== undefined
   const v = comparar ? variacao(atual, anterior) : null
@@ -63,7 +66,7 @@ export function Numero({
             <Icone nome={v.sentido === 'subiu' ? 'seta-cima' : 'seta-baixo'} tamanho={13} />
           )}
           {v.texto}
-          <small>que o mês passado</small>
+          <small>{contra}</small>
         </span>
       )}
 

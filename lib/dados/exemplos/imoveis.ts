@@ -533,7 +533,7 @@ const HISTORICO: Array<[string, string, TipoImovel, number, string, string, stri
   ['TER-054', 'Casa de esquina no Tiradentes', 'casa', 496000, 'Tiradentes', 'Juazeiro do Norte', 'prop-12', 'm-nivaldo', 158],
   ['TER-061', 'Terreno de 500 m² no Granjeiro', 'terreno', 208000, 'Granjeiro', 'Crato', 'prop-05', 'm-dayane', 127],
   ['TER-068', 'Casa nova em Barbalha', 'casa', 405000, 'Alto da Alegria', 'Barbalha', 'prop-19', 'm-elenir', 96],
-  ['TER-075', 'Apartamento no Pimenta', 'apartamento', 246000, 'Pimenta', 'Crato', 'prop-15', 'm-dayane', 62],
+  ['TER-075', 'Apartamento no Pimenta', 'apartamento', 246000, 'Pimenta', 'Crato', 'prop-15', 'm-dayane', 44],
 ]
 
 const COORDENADA: Record<string, [number, number]> = {

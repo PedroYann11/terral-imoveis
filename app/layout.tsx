@@ -16,7 +16,6 @@ import Tema from '@/components/base/Tema'
 const titulo = Fraunces({
   subsets: ['latin'],
   display: 'swap',
-  weight: ['500', '600', '700'],
   axes: ['SOFT', 'WONK', 'opsz'],
   variable: '--fonte-titulo',
 })
