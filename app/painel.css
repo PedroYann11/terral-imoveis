@@ -616,6 +616,39 @@ a.linha:hover { background: var(--areia); }
   .bloco { border: none; box-shadow: none; }
   body { background: #fff; }
 
+  /* Com uma folha aberta, o papel é a folha: o que está atrás não sai. */
+  body:has(.folha) .tela > *:not(.folha-fundo) { display: none; }
+
+  .folha-fundo {
+    position: static;
+    display: block;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .folha {
+    position: static;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+    border: none;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .folha-corpo { overflow: visible; padding: 0; }
+  .folha-pe,
+  .folha-fechar,
+  .abas-linha,
+  .acoes-linha,
+  .botoes-linha { display: none !important; }
+
+  .linha { break-inside: avoid; }
+  .linhas > li { break-inside: avoid; }
+
   @page {
     size: A4;
     margin: 16mm 14mm;
@@ -1289,6 +1322,40 @@ a.linha:hover { background: var(--areia); }
 .moeda.sufixo input { padding-left: var(--e-3); padding-right: 108px; }
 .moeda.sufixo i { right: var(--e-3); left: auto; }
 
+/* ---------- campo que só mostra ---------- */
+
+.campo-leitura {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: var(--e-2) 0;
+  font-size: var(--t-base);
+  font-weight: 600;
+}
+
+.campo-leitura small { font-weight: 500; color: var(--tinta-3); font-size: var(--t-sm); }
+
+/* ---------- carnê do inquilino ---------- */
+
+.carne-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-4);
+  margin-bottom: var(--e-4);
+}
+
+.carne-topo h3 { margin: 0 0 2px; font-size: var(--t-lg); }
+
+.carne-topo p {
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--tinta-3);
+}
+
+.carne .linhas { border-top: 1px solid var(--linha); }
+
 /* ---------- a conta da comissão ---------- */
 
 .conta {
@@ -1297,6 +1364,7 @@ a.linha:hover { background: var(--areia); }
   flex-wrap: wrap;
   gap: var(--e-3);
   padding: var(--e-3) var(--e-4);
+  margin-bottom: var(--e-4);
   border-radius: var(--raio-1);
   background: var(--areia);
 }

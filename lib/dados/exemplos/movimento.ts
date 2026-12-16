@@ -120,8 +120,9 @@ function montarParcelas(): Parcela[] {
         pagoEm = somarDias(vencimento, 2)
       }
 
-      // Um mês antigo que ficou para trás de vez, no contrato da Gorete.
-      if (atrasador && n === 3) {
+      // No contrato da Gorete: um mês antigo que ficou para trás de vez e
+      // o mês passado, que é o que a corretora está cobrando agora.
+      if (atrasador && (n === 3 || competencia === competenciaDe(somarMeses(HOJE, -1)))) {
         status = 'atrasada'
         pagoEm = null
       }

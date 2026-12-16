@@ -15,7 +15,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { EXEMPLOS } from './exemplos'
-import { hojeISO } from '@/lib/formato'
+import { hojeISO, somarMeses as somarMesesISO } from '@/lib/formato'
 import type {
   Aparencia,
   Comissao,
@@ -57,6 +57,8 @@ export type Acoes = {
   novoNegocio: (dados: Partial<Negocio>) => Negocio
   moverNegocio: (id: string, etapa: Negocio['etapa']) => void
 
+  novoContrato: (dados: Partial<Contrato>) => Contrato
+  encerrarContrato: (id: string) => void
   salvarContrato: (contrato: Contrato) => void
   baixarParcela: (id: string) => void
   reabrirParcela: (id: string) => void
@@ -328,6 +330,79 @@ export function ProvedorDados({ children }: { children: ReactNode }) {
         }),
 
       /* ---------------- locação e dinheiro ---------------- */
+
+      /**
+       * Contrato novo nasce com o carnê. Quem decide as parcelas é esta
+       * função, não a tela: uma por mês, do início até o mês corrente,
+       * vencendo no dia combinado. O imóvel passa a "alugado".
+       */
+      novoContrato: (parcial) => {
+        const hoje = hojeISO()
+        const contrato: Contrato = {
+          id: novoId('ct'),
+          imovelId: '',
+          inquilinoId: '',
+          proprietarioId: '',
+          corretorId: '',
+          aluguel: 0,
+          taxaAdministracao: EXEMPLOS.aparencia.taxaAdministracaoPadrao,
+          diaVencimento: 10,
+          inicio: hoje,
+          fim: somarMesesISO(hoje, 30),
+          indiceReajuste: 'IGPM',
+          mesReajuste: Number(hoje.slice(5, 7)),
+          status: 'ativo',
+          ativo: true,
+          ...parcial,
+        }
+
+        const parcelas: Parcela[] = []
+        let competencia = contrato.inicio.slice(0, 7)
+        const mesAtual = hoje.slice(0, 7)
+        let n = 0
+        while (competencia <= mesAtual && n < 60) {
+          n += 1
+          const vencimento = `${competencia}-${String(contrato.diaVencimento).padStart(2, '0')}`
+          parcelas.push({
+            id: `pc-${contrato.id.slice(3)}-${String(n).padStart(2, '0')}`,
+            contratoId: contrato.id,
+            competencia,
+            vencimento,
+            valor: contrato.aluguel,
+            status: vencimento < hoje ? 'atrasada' : 'aberta',
+            pagoEm: null,
+          })
+          competencia = somarMesesISO(`${competencia}-01`, 1).slice(0, 7)
+        }
+
+        mudar((a) => ({
+          ...a,
+          contratos: [contrato, ...a.contratos],
+          parcelas: [...parcelas, ...a.parcelas],
+          imoveis: a.imoveis.map((i) =>
+            i.id === contrato.imovelId ? { ...i, situacao: 'alugado' as const } : i,
+          ),
+        }))
+        return contrato
+      },
+
+      encerrarContrato: (id) =>
+        mudar((a) => {
+          const contrato = a.contratos.find((c) => c.id === id)
+          if (!contrato) return a
+          return {
+            ...a,
+            contratos: a.contratos.map((c) =>
+              c.id === id ? { ...c, status: 'encerrado' as const } : c,
+            ),
+            // As parcelas em aberto somem: ninguém cobra aluguel de quem saiu.
+            parcelas: a.parcelas.filter((p) => p.contratoId !== id || p.status === 'paga'),
+            imoveis: a.imoveis.map((i) =>
+              i.id === contrato.imovelId ? { ...i, situacao: 'disponivel' as const } : i,
+            ),
+          }
+        }),
+
       salvarContrato: (contrato) =>
         mudar((a) => ({
           ...a,
