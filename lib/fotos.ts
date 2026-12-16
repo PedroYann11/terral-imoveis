@@ -1,15 +1,55 @@
 /**
  * A camada de foto. É o único arquivo que sabe DE ONDE vem a imagem.
  *
- * Hoje: arquivos em `/public/fotos/<pasta>/<n>.jpg`.
- * Amanhã (se o contrato fechar): link assinado do Cloudflare R2, trocando
- * só `caminhoDaFoto()`. Nenhuma tela monta caminho de foto à mão.
+ * Hoje, na demonstração: um acervo de fotos livres em
+ * `/public/fotos/acervo/<cena>-<n>.jpg`, com uma versão pequena em
+ * `acervo/p/` para lista e cartão. Nenhuma foto de imóvel real de
+ * terceiros entra aqui — a origem de cada arquivo está em
+ * `public/fotos/CREDITOS.md`.
  *
- * Enquanto as fotos reais não entram, `RESERVA` segura o layout: um SVG
- * gerado aqui mesmo, sem link externo, que nunca falha nem expira.
+ * Amanhã, com contrato: a foto que a corretora subir, em link assinado do
+ * Cloudflare R2. Troca-se `caminhoDaFoto()` e mais nada: nenhuma tela monta
+ * caminho de foto à mão.
  */
 
-export type Cena = 'fachada' | 'sala' | 'quarto' | 'cozinha' | 'quintal' | 'terreno' | 'planta'
+import type { TipoImovel } from './tipos'
+
+export type Cena =
+  | 'fachada'
+  | 'predio'
+  | 'sala'
+  | 'quarto'
+  | 'cozinha'
+  | 'banheiro'
+  | 'comercial'
+  | 'rural'
+  | 'terreno'
+
+/** Quantos arquivos existem de cada cena. Mudou a pasta, muda aqui. */
+const ACERVO: Record<Cena, number> = {
+  fachada: 24,
+  predio: 3,
+  sala: 23,
+  quarto: 6,
+  cozinha: 3,
+  banheiro: 1,
+  comercial: 5,
+  rural: 4,
+  terreno: 3,
+}
+
+/**
+ * A ordem das cenas na galeria de cada tipo de imóvel. A primeira é a capa:
+ * casa mostra fachada, apartamento mostra a sala (foto de prédio vende
+ * menos que foto de sala), terreno mostra o terreno.
+ */
+const ROTEIRO: Record<TipoImovel, Cena[]> = {
+  casa: ['fachada', 'sala', 'cozinha', 'quarto', 'banheiro', 'sala', 'quarto'],
+  apartamento: ['sala', 'cozinha', 'quarto', 'banheiro', 'predio', 'sala', 'quarto'],
+  terreno: ['terreno', 'terreno', 'terreno', 'fachada', 'terreno', 'fachada', 'terreno'],
+  comercial: ['comercial', 'comercial', 'comercial', 'sala', 'comercial', 'sala', 'comercial'],
+  rural: ['rural', 'rural', 'sala', 'cozinha', 'quarto', 'rural', 'sala'],
+}
 
 /* ------------------------------------------------------------------ *
  *  Reserva: nenhuma tela quebra por falta de imagem
@@ -19,7 +59,7 @@ const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg.replac
 
 /**
  * Um retângulo sóbrio com a silhueta de um telhado. Não finge ser foto:
- * quando a foto real entrar, a diferença tem de ser óbvia.
+ * serve de reserva para imóvel sem foto nenhuma.
  */
 function placa(matiz: number): string {
   return uri(`
@@ -53,25 +93,38 @@ export function reservaDe(semente: string): string {
   return placa(matizDe(semente))
 }
 
+/* ------------------------------------------------------------------ *
+ *  O caminho de uma foto
+ * ------------------------------------------------------------------ */
+
+export function caminhoDaFoto(nome: string, pequena = false): string {
+  return `/fotos/acervo/${pequena ? 'p/' : ''}${nome}.jpg`
+}
+
+/** A versão pequena (560px) de uma foto do acervo, para lista e cartão. */
+export function pequena(caminho: string): string {
+  return caminho.replace('/acervo/', '/acervo/p/')
+}
+
 /**
- * Vire para `true` quando as fotos de verdade estiverem em
- * `public/fotos/<pasta>/1.jpg`, `2.jpg`...
+ * As fotos de um imóvel, na ordem — a primeira é a capa.
  *
- * Enquanto é `false`, `fotosDe()` devolve a placa desenhada aqui mesmo.
- * Isso não é só estética: apontar para arquivo que não existe faria o
- * navegador pedir e levar 404 em cada foto de cada linha da lista — umas
- * 50 requisições perdidas por tela.
+ * `ordem` é a posição do imóvel na lista: é ela que faz dois imóveis
+ * seguidos do mesmo tipo nunca abrirem com a mesma capa.
  */
-export const TEM_FOTOS_REAIS = false
-
-export function caminhoDaFoto(pasta: string, numero: number): string {
-  return `/fotos/${pasta}/${numero}.jpg`
+export function fotosDe(
+  pasta: string,
+  quantidade: number,
+  tipo: TipoImovel = 'casa',
+  ordem = 0,
+): string[] {
+  const roteiro = ROTEIRO[tipo]
+  const salto = matizDe(pasta)
+  return Array.from({ length: quantidade }, (_, i) => {
+    const cena = roteiro[i % roteiro.length]
+    const total = ACERVO[cena]
+    // A capa anda de um em um por imóvel; as de dentro variam pela pasta.
+    const n = (i === 0 ? ordem : ordem + salto + i * 3) % total
+    return caminhoDaFoto(`${cena}-${String(n + 1).padStart(2, '0')}`)
+  })
 }
-
-/** Os caminhos das N fotos de um imóvel, na ordem. A primeira é a capa. */
-export function fotosDe(pasta: string, quantidade: number): string[] {
-  return Array.from({ length: quantidade }, (_, i) =>
-    TEM_FOTOS_REAIS ? caminhoDaFoto(pasta, i + 1) : placa(matizDe(`${pasta}${i}`)),
-  )
-}
-

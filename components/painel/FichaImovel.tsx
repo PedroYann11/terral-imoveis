@@ -8,7 +8,7 @@ import Vazio from '@/components/base/Vazio'
 import BotaoWhatsapp from './BotaoWhatsapp'
 import { usePainel } from '@/lib/dados/painel'
 import { prepararFoto } from '@/lib/imagem'
-import { reservaDe } from '@/lib/fotos'
+import { pequena, reservaDe } from '@/lib/fotos'
 import {
   data as formatarData,
   diferencaDias,
@@ -501,7 +501,8 @@ export default function FichaImovel({
                 <li key={`${foto.slice(-24)}-${i}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={foto}
+                    src={pequena(foto)}
+                    loading="lazy"
                     alt={`Foto ${i + 1} de ${rascunho.titulo}`}
                     onError={(e) => {
                       e.currentTarget.src = reservaDe(rascunho.id + i)

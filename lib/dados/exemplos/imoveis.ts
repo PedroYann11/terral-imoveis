@@ -44,7 +44,7 @@ type Entrada = {
   exclusivo?: number
 }
 
-function im(e: Entrada): Imovel {
+function im(e: Entrada, ordem: number): Imovel {
   return {
     id: e.cod.toLowerCase(),
     codigo: e.cod,
@@ -68,7 +68,7 @@ function im(e: Entrada): Imovel {
     lng: e.lng,
     descricao: e.desc,
     destaques: e.dest,
-    fotos: fotosDe(e.pasta, e.nfotos),
+    fotos: fotosDe(e.pasta, e.nfotos, e.tipo, ordem),
     proprietarioId: e.dono,
     corretorId: e.corretor,
     destaque: e.destaque ?? false,
@@ -568,7 +568,7 @@ const IMOVEIS_VENDIDOS: Imovel[] = HISTORICO.map(
       lng: lng + (n % 4) * 0.005 - 0.008,
       descricao: 'Imóvel já vendido. A ficha fica guardada para o histórico de comissão.',
       destaques: [],
-      fotos: [],
+      fotos: fotosDe(cod.toLowerCase(), 1, tipo, n + 7),
       proprietarioId: dono,
       corretorId: corretor,
       destaque: false,

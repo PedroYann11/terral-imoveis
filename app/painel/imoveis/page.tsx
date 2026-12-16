@@ -6,7 +6,7 @@ import FichaImovel from '@/components/painel/FichaImovel'
 import Icone, { ICONE_TIPO } from '@/components/base/Icone'
 import Vazio from '@/components/base/Vazio'
 import ListaQueRecolhe from '@/components/base/ListaQueRecolhe'
-import { reservaDe } from '@/lib/fotos'
+import { pequena, reservaDe } from '@/lib/fotos'
 import { usePainel } from '@/lib/dados/painel'
 import { diasNoAr } from '@/lib/consultas'
 import { iniciais, plural, reais } from '@/lib/formato'
@@ -299,7 +299,8 @@ export default function TelaImoveis() {
 }
 
 function Capa({ imovel }: { imovel: Imovel }) {
-  const fonte = imovel.fotos[0] ?? reservaDe(imovel.id)
+  // Na lista entra a versão pequena: 40 KB no lugar de 180 KB por linha.
+  const fonte = imovel.fotos[0] ? pequena(imovel.fotos[0]) : reservaDe(imovel.id)
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
