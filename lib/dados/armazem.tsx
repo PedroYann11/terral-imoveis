@@ -22,6 +22,7 @@ import type {
   Contrato,
   Dados,
   Imovel,
+  Membro,
   Negocio,
   Parcela,
   Pessoa,
@@ -32,6 +33,21 @@ import type {
 export const MODO_DEMONSTRACAO = !process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const CHAVE = 'terral:v2'
+
+/**
+ * As cores de etiqueta da equipe. Escolhidas para se distinguirem na lista
+ * e no funil, inclusive para quem não separa vermelho de verde.
+ */
+export const CORES_EQUIPE = [
+  '#1C3D54',
+  '#C2683C',
+  '#2E6B4F',
+  '#7A4A86',
+  '#8A6D3B',
+  '#2F6F8F',
+  '#9C4A5A',
+  '#4A5A2F',
+]
 
 /* ------------------------------------------------------------------ *
  *  As ações
@@ -48,6 +64,14 @@ export type Acoes = {
   salvarPessoa: (pessoa: Pessoa) => void
   novaPessoa: (dados: Partial<Pessoa>) => Pessoa
   arquivarPessoa: (id: string) => void
+
+  salvarMembro: (membro: Membro) => void
+  novoMembro: (dados: Partial<Membro>) => Membro
+  /** Tira do ar sem apagar: o histórico dele continua de pé. */
+  desligarMembro: (id: string) => void
+  religarMembro: (id: string) => void
+  /** Passa imóveis, clientes, negócios e visitas de um corretor a outro. */
+  transferirCarteira: (de: string, para: string) => void
 
   marcarVisita: (dados: Omit<Visita, 'id' | 'criadoEm'>) => Visita
   mudarStatusVisita: (id: string, status: Visita['status']) => void
@@ -225,6 +249,61 @@ export function ProvedorDados({ children }: { children: ReactNode }) {
           ...a,
           pessoas: a.pessoas.map((p) => (p.id === id ? { ...p, ativo: false } : p)),
         })),
+
+      /* ---------------- equipe ---------------- */
+      salvarMembro: (membro) =>
+        mudar((a) => ({ ...a, membros: a.membros.map((m) => (m.id === membro.id ? membro : m)) })),
+
+      novoMembro: (parcial) => {
+        const membro: Membro = {
+          id: novoId('m'),
+          nome: '',
+          nivel: 'corretor',
+          creci: '',
+          telefone: '',
+          email: '',
+          cor: CORES_EQUIPE[0],
+          entrouEm: hojeISO(),
+          ativo: true,
+          ...parcial,
+        }
+        mudar((a) => ({ ...a, membros: [...a.membros, membro] }))
+        return membro
+      },
+
+      // Desligar não apaga: a venda que ele fechou continua no histórico,
+      // com o nome dele. Só para de aparecer onde se escolhe corretor.
+      desligarMembro: (id) =>
+        mudar((a) => ({
+          ...a,
+          membros: a.membros.map((m) => (m.id === id ? { ...m, ativo: false } : m)),
+        })),
+
+      religarMembro: (id) =>
+        mudar((a) => ({
+          ...a,
+          membros: a.membros.map((m) => (m.id === id ? { ...m, ativo: true } : m)),
+        })),
+
+      // A comissão NÃO vai junto de propósito: o que ele ganhou continua
+      // sendo dele no histórico, mesmo depois de a carteira trocar de mão.
+      transferirCarteira: (de, para) =>
+        mudar((a) => {
+          const trocar = <T extends { corretorId: string }>(lista: T[]) =>
+            lista.map((item) => (item.corretorId === de ? { ...item, corretorId: para } : item))
+          return {
+            ...a,
+            imoveis: trocar(a.imoveis),
+            pessoas: trocar(a.pessoas),
+            negocios: trocar(a.negocios),
+            contratos: trocar(a.contratos),
+            visitas: a.visitas.map((v) =>
+              v.corretorId === de && (v.status === 'marcada' || v.status === 'confirmada')
+                ? { ...v, corretorId: para }
+                : v,
+            ),
+          }
+        }),
 
       /* ---------------- visitas ---------------- */
       marcarVisita: (parcial) => {

@@ -1810,3 +1810,64 @@ a.linha:hover { background: var(--areia); }
   .horario-horas { width: 100%; margin-left: 0; }
   .horario-horas input { flex: 1; width: auto; }
 }
+
+/* ---------- equipe ---------- */
+
+.niveis { display: grid; gap: var(--e-2); }
+
+.nivel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-1);
+  background: var(--papel);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--rapido) var(--curva), background var(--rapido) var(--curva);
+}
+
+.nivel:hover:not(:disabled) { border-color: var(--linha-forte); }
+.nivel b { font-size: var(--t-base); font-weight: 600; }
+.nivel small { font-size: var(--t-sm); color: var(--tinta-3); line-height: 1.4; }
+
+.nivel.atual {
+  border-color: var(--marca);
+  background: var(--marca-vidro);
+}
+
+.nivel.atual b { color: var(--marca); }
+.nivel:disabled { cursor: default; }
+
+.cores { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+
+.cores .cor {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: transform var(--rapido) var(--curva);
+}
+
+.cores .cor:hover { transform: scale(1.08); }
+.cores .cor.atual { border-color: var(--tinta-1); }
+.cores .bolha { margin-left: auto; }
+
+.carga {
+  display: flex;
+  gap: var(--e-3);
+  font-size: var(--t-sm);
+  color: var(--tinta-3);
+}
+
+.carga i { font-style: normal; white-space: nowrap; }
+.carga b { color: var(--tinta-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 620px) {
+  .carga { display: none; }
+}
