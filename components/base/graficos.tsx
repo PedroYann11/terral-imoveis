@@ -187,11 +187,14 @@ export function Rosca({
   centroValor,
   centroRotulo,
   tamanho = 148,
+  formatar = (n) => String(n),
 }: {
   fatias: Array<{ rotulo: string; valor: number; cor: string }>
   centroValor: string
   centroRotulo: string
   tamanho?: number
+  /** Como o número da legenda aparece. Sem isto, sai "14400" cru. */
+  formatar?: (valor: number) => string
 }) {
   const total = fatias.reduce((soma, f) => soma + f.valor, 0)
   const raio = 54
@@ -220,7 +223,7 @@ export function Rosca({
                 strokeDashoffset={deslocamento}
                 transform="rotate(-90 70 70)"
               >
-                <title>{`${fatia.rotulo}: ${fatia.valor}`}</title>
+                <title>{`${fatia.rotulo}: ${formatar(fatia.valor)}`}</title>
               </circle>
             )
           })}
@@ -237,7 +240,7 @@ export function Rosca({
           <li key={fatia.rotulo}>
             <i style={{ background: fatia.cor }} />
             <span>{fatia.rotulo}</span>
-            <b className="numero">{fatia.valor}</b>
+            <b className="numero">{formatar(fatia.valor)}</b>
           </li>
         ))}
       </ul>

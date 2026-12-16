@@ -1336,6 +1336,21 @@ a.linha:hover { background: var(--areia); }
 
 .campo-leitura small { font-weight: 500; color: var(--tinta-3); font-size: var(--t-sm); }
 
+/* ---------- valor à direita do título de um bloco ---------- */
+
+.bloco-valor {
+  font-size: var(--t-base);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cabecalho-impresso {
+  margin: 0 0 var(--e-4);
+  padding-bottom: var(--e-3);
+  border-bottom: 1px solid var(--linha-forte);
+  font-size: var(--t-sm);
+}
+
 /* ---------- carnê do inquilino ---------- */
 
 .carne-topo {
@@ -1407,18 +1422,20 @@ a.linha:hover { background: var(--areia); }
 @media (max-width: 620px) {
   .linha {
     display: grid;
-    grid-template-columns: 56px 1fr;
+    /* min-content: sem capa nem hora, a coluna some em vez de virar
+       um recuo de 56 px à toa. */
+    grid-template-columns: min-content 1fr;
     grid-template-areas:
       'capa corpo'
       'fim  fim';
-    column-gap: var(--e-3);
+    column-gap: 0;
     row-gap: var(--e-2);
     align-items: start;
   }
 
-  .linha-capa { grid-area: capa; height: 48px; }
+  .linha-capa { grid-area: capa; height: 48px; margin-right: var(--e-3); }
   .linha-corpo { grid-area: corpo; }
-  .hora-caixa { grid-area: capa; width: 56px; }
+  .hora-caixa { grid-area: capa; width: 56px; margin-right: var(--e-3); }
 
   .linha-titulo {
     white-space: normal;
@@ -1454,4 +1471,50 @@ a.linha:hover { background: var(--areia); }
 
   .tela-acoes { width: 100%; }
   .tela-acoes .botao { flex: 1; }
+}
+
+/* ==========================================================================
+   Bloco estreito: a linha empilha sozinha
+   --------------------------------------------------------------------------
+   Vale para a coluna estreita do Financeiro no desktop, não só para o
+   celular: quem decide é a largura do bloco, não a da janela.
+   ========================================================================== */
+
+.bloco { container-type: inline-size; }
+
+@container (max-width: 560px) {
+  .linha {
+    display: grid;
+    /* min-content: sem capa nem hora, a coluna some em vez de virar
+       um recuo de 56 px à toa. */
+    grid-template-columns: min-content 1fr;
+    grid-template-areas:
+      'capa corpo'
+      'fim  fim';
+    column-gap: 0;
+    row-gap: var(--e-2);
+    align-items: start;
+  }
+
+  .linha-capa { grid-area: capa; height: 48px; margin-right: var(--e-3); }
+  .linha-corpo { grid-area: corpo; }
+  .hora-caixa { grid-area: capa; width: 56px; margin-right: var(--e-3); }
+
+  .linha-titulo {
+    white-space: normal;
+    overflow: visible;
+    line-height: 1.3;
+  }
+
+  .linha-fim {
+    grid-area: fim;
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--e-2);
+  }
+
+  .linha-valor { text-align: left; margin-right: auto; }
+  .linha-valor small { display: inline; margin-left: var(--e-2); }
 }
