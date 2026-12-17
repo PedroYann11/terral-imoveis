@@ -4,6 +4,7 @@ import { MEMBROS } from './equipe'
 import { IMOVEIS } from './imoveis'
 import { PESSOAS } from './pessoas'
 import { COMISSOES, CONTRATOS, NEGOCIOS, PARCELAS, REPASSES, VISITAS } from './movimento'
+import { LANCAMENTOS } from './caixa'
 
 /** A carteira inteira da demonstração, montada uma vez. */
 export const EXEMPLOS: Dados = {
@@ -16,6 +17,7 @@ export const EXEMPLOS: Dados = {
   parcelas: PARCELAS,
   repasses: REPASSES,
   comissoes: COMISSOES,
+  lancamentos: LANCAMENTOS,
   aparencia: APARENCIA,
 }
 

@@ -78,6 +78,8 @@ export function dadosVisiveis(dados: Dados, membro: Membro | null): Dados {
       parcelas: [],
       repasses: [],
       comissoes: [],
+      // O caixa é da corretora: nem o atendimento nem o corretor veem.
+      lancamentos: [],
     }
   }
 
@@ -123,6 +125,7 @@ export function dadosVisiveis(dados: Dados, membro: Membro | null): Dados {
     comissoes: dados.comissoes
       .filter((c) => c.corretorId === membro.id && idsNegocios.has(c.negocioId))
       .map((c) => ({ ...c, parteCorretora: 0, valorTotal: c.parteCorretor })),
+    lancamentos: [],
   }
 }
 
@@ -137,6 +140,7 @@ function vazio(dados: Dados): Dados {
     parcelas: [],
     repasses: [],
     comissoes: [],
+    lancamentos: [],
     aparencia: dados.aparencia,
   }
 }

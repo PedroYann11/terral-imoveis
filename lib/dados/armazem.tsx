@@ -22,6 +22,7 @@ import type {
   Contrato,
   Dados,
   Imovel,
+  Lancamento,
   Membro,
   Negocio,
   Parcela,
@@ -88,6 +89,14 @@ export type Acoes = {
   reabrirParcela: (id: string) => void
   pagarRepasse: (id: string) => void
   receberComissao: (id: string) => void
+
+  /** O caixa digitado à mão: conta de luz, placa, taxa de cadastro. */
+  novoLancamento: (dados: Partial<Lancamento>) => Lancamento
+  salvarLancamento: (lancamento: Lancamento) => void
+  /** Remoção suave: a linha some da lista, o histórico continua de pé. */
+  apagarLancamento: (id: string) => void
+  /** Repete um lançamento no mês seguinte, com a mesma data e valor. */
+  repetirLancamento: (id: string) => void
 
   salvarAparencia: (aparencia: Aparencia) => void
   restaurarDemonstracao: () => void
@@ -549,6 +558,56 @@ export function ProvedorDados({ children }: { children: ReactNode }) {
             c.id === id ? { ...c, status: 'recebida' as const, recebidaEm: hojeISO() } : c,
           ),
         })),
+
+      /* ---------------- caixa ---------------- */
+
+      novoLancamento: (parcial) => {
+        const hoje = hojeISO()
+        const lancamento: Lancamento = {
+          id: novoId('lc'),
+          tipo: 'saida',
+          data: hoje,
+          valor: 0,
+          categoria: 'outra-saida',
+          descricao: '',
+          forma: 'pix',
+          imovelId: '',
+          pessoaId: '',
+          corretorId: '',
+          fixo: false,
+          observacao: '',
+          criadoEm: hoje,
+          ativo: true,
+          ...parcial,
+        }
+        mudar((a) => ({ ...a, lancamentos: [lancamento, ...a.lancamentos] }))
+        return lancamento
+      },
+
+      salvarLancamento: (lancamento) =>
+        mudar((a) => ({
+          ...a,
+          lancamentos: a.lancamentos.map((l) => (l.id === lancamento.id ? lancamento : l)),
+        })),
+
+      apagarLancamento: (id) =>
+        mudar((a) => ({
+          ...a,
+          lancamentos: a.lancamentos.map((l) => (l.id === id ? { ...l, ativo: false } : l)),
+        })),
+
+      repetirLancamento: (id) =>
+        mudar((a) => {
+          const original = a.lancamentos.find((l) => l.id === id)
+          if (!original) return a
+          const copia: Lancamento = {
+            ...original,
+            id: novoId('lc'),
+            data: somarMesesISO(original.data, 1),
+            criadoEm: hojeISO(),
+          }
+          return { ...a, lancamentos: [copia, ...a.lancamentos] }
+        }),
 
       /* ---------------- aparência ---------------- */
       salvarAparencia: (aparencia) => mudar((a) => ({ ...a, aparencia })),

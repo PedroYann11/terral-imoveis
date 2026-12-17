@@ -259,6 +259,44 @@ export type Comissao = {
 }
 
 /* ------------------------------------------------------------------ *
+ *  Caixa: o que a planilha guardava
+ * ------------------------------------------------------------------ */
+
+export type TipoLancamento = 'entrada' | 'saida'
+
+export type FormaPagamento = 'pix' | 'dinheiro' | 'transferencia' | 'boleto' | 'cartao'
+
+/**
+ * Uma linha de dinheiro digitada à mão: a conta de luz, a placa na rua, a
+ * taxa de cadastro que o inquilino pagou no balcão.
+ *
+ * O que o sistema já sabe — comissão de venda, taxa de administração,
+ * repasse — **não** vira lançamento: é calculado a partir das outras
+ * telas e aparece na mesma lista sem ser digitado de novo
+ * (`lib/caixa.ts`). Digitar duas vezes é como a planilha erra.
+ */
+export type Lancamento = {
+  id: string
+  tipo: TipoLancamento
+  /** AAAA-MM-DD: o dia em que o dinheiro andou, não o da nota. */
+  data: string
+  valor: number
+  /** Id do catálogo de `lib/caixa.ts`. */
+  categoria: string
+  descricao: string
+  forma: FormaPagamento
+  /** Amarras opcionais: despesa de escritório não tem nenhuma. */
+  imovelId: string
+  pessoaId: string
+  corretorId: string
+  /** Repete todo mês (sala, internet, contador). */
+  fixo: boolean
+  observacao: string
+  criadoEm: string
+  ativo: boolean
+}
+
+/* ------------------------------------------------------------------ *
  *  Aparência: tudo o que o cliente edita sozinho
  * ------------------------------------------------------------------ */
 
@@ -323,5 +361,6 @@ export type Dados = {
   parcelas: Parcela[]
   repasses: Repasse[]
   comissoes: Comissao[]
+  lancamentos: Lancamento[]
   aparencia: Aparencia
 }
