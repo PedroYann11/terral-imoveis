@@ -95,7 +95,7 @@ export type Acoes = {
   salvarLancamento: (lancamento: Lancamento) => void
   /** Remoção suave: a linha some da lista, o histórico continua de pé. */
   apagarLancamento: (id: string) => void
-  /** Repete um lançamento no mês seguinte, com a mesma data e valor. */
+  /** Repete um lançamento no mês seguinte, com o mesmo dia e valor. */
   repetirLancamento: (id: string) => void
 
   salvarAparencia: (aparencia: Aparencia) => void
@@ -596,15 +596,22 @@ export function ProvedorDados({ children }: { children: ReactNode }) {
           lancamentos: a.lancamentos.map((l) => (l.id === id ? { ...l, ativo: false } : l)),
         })),
 
+      /**
+       * A conta fixa do mês seguinte, sem digitar de novo. Nunca cai no
+       * futuro: lançamento é dinheiro que já andou, então a cópia para
+       * em hoje se o mês seguinte ainda não chegou.
+       */
       repetirLancamento: (id) =>
         mudar((a) => {
           const original = a.lancamentos.find((l) => l.id === id)
           if (!original) return a
+          const hoje = hojeISO()
+          const seguinte = somarMesesISO(original.data, 1)
           const copia: Lancamento = {
             ...original,
             id: novoId('lc'),
-            data: somarMesesISO(original.data, 1),
-            criadoEm: hojeISO(),
+            data: seguinte > hoje ? hoje : seguinte,
+            criadoEm: hoje,
           }
           return { ...a, lancamentos: [copia, ...a.lancamentos] }
         }),

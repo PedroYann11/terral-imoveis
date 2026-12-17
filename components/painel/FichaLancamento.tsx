@@ -112,6 +112,20 @@ export default function FichaLancamento({
           {lancamento && (
             <button
               type="button"
+              className="botao limpo pequeno"
+              onClick={() => {
+                acoes.repetirLancamento(lancamento.id)
+                aoFechar()
+              }}
+              data-dica="Cria uma cópia no mês seguinte, no mesmo dia e com o mesmo valor — e nunca no futuro. É como se lança conta fixa sem digitar tudo de novo."
+            >
+              <Icone nome="agenda" tamanho={15} />
+              Repetir no mês seguinte
+            </button>
+          )}
+          {lancamento && (
+            <button
+              type="button"
               className="botao limpo pequeno perigo-texto"
               onClick={() => {
                 acoes.apagarLancamento(lancamento.id)
