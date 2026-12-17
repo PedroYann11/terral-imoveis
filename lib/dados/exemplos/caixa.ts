@@ -1,5 +1,5 @@
 import { hojeISO, somarMeses } from '@/lib/formato'
-import type { Lancamento } from '@/lib/tipos'
+import type { Lancamento, TipoLancamento } from '@/lib/tipos'
 
 /**
  * O caixa da demonstração: catorze meses de conta de escritório, placa na
@@ -95,13 +95,15 @@ let n = 0
 
 const guardar = (base: Base, mesesAtras: number) => {
   const data = dia(mesesAtras, base.dia)
-  // O mês corrente é parcial: nada lançado depois de hoje.
-  if (data > HOJE) return
+  // O mês corrente é parcial: depois de hoje nada aconteceu ainda. O que
+  // é boleto vira conta a vencer; o resto simplesmente não existe.
+  if (data > HOJE && !base.fixo) return
   n += 1
   LANCAMENTOS.push({
     id: `lc-${String(n).padStart(3, '0')}`,
     tipo: base.tipo,
-    data,
+    data: data > HOJE ? '' : data,
+    vencimento: data > HOJE ? data : '',
     valor: base.valor,
     categoria: base.categoria,
     descricao: base.descricao,
@@ -115,6 +117,42 @@ const guardar = (base: Base, mesesAtras: number) => {
     ativo: true,
   })
 }
+
+/**
+ * As contas do mês corrente que ainda não foram pagas — inclusive uma
+ * vencida, porque é a que o dono precisa ver primeiro.
+ */
+type ContaBase = [TipoLancamento, string, string, number, number]
+//               [tipo, categoria, descrição, valor, dia do vencimento]
+
+const A_VENCER: ContaBase[] = [
+  ['saida', 'manutencao', 'Conserto do ar-condicionado da sala', 480, 12],
+  ['saida', 'placa', 'Gráfica: 20 placas novas', 1280, 19],
+  ['saida', 'imposto', 'IPTU do escritório · parcela 12', 310, 22],
+  ['saida', 'imposto', 'Anuidade do CRECI', 640, 28],
+  ['entrada', 'assessoria', 'Assessoria de documentação · 2ª parcela', 600, 20],
+]
+
+A_VENCER.forEach(([tipo, categoria, descricao, valor, diaDoMes]) => {
+  n += 1
+  LANCAMENTOS.push({
+    id: `lc-${String(n).padStart(3, '0')}`,
+    tipo,
+    data: '',
+    vencimento: dia(0, diaDoMes),
+    valor,
+    categoria,
+    descricao,
+    forma: 'boleto',
+    imovelId: '',
+    pessoaId: '',
+    corretorId: '',
+    fixo: false,
+    observacao: '',
+    criadoEm: dia(0, 1),
+    ativo: true,
+  })
+})
 
 for (let mes = MESES; mes >= 0; mes -= 1) {
   TODO_MES.forEach((base) => guardar(base, mes))

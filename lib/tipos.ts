@@ -278,8 +278,17 @@ export type FormaPagamento = 'pix' | 'dinheiro' | 'transferencia' | 'boleto' | '
 export type Lancamento = {
   id: string
   tipo: TipoLancamento
-  /** AAAA-MM-DD: o dia em que o dinheiro andou, não o da nota. */
+  /**
+   * AAAA-MM-DD: o dia em que o dinheiro andou, não o da nota. **Vazio
+   * enquanto é só uma conta a vencer** — nesse caso quem manda é o
+   * `vencimento`, e dar baixa é o que preenche esta data.
+   */
   data: string
+  /**
+   * AAAA-MM-DD: quando a conta vence. Vazio no lançamento feito direto,
+   * de dinheiro que já andou.
+   */
+  vencimento: string
   valor: number
   /** Id do catálogo de `lib/caixa.ts`. */
   categoria: string
@@ -334,6 +343,8 @@ export type Aparencia = {
   depoimentos: Depoimento[]
   /** Padrões que o dono muda sem pedir nada à Livo. */
   taxaAdministracaoPadrao: number
+  /** Dia do mês em que a corretora repassa o aluguel ao proprietário. */
+  diaRepasse: number
   comissaoVendaPadrao: number
   divisaoCorretorPadrao: number
   /**

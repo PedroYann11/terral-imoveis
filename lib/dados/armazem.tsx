@@ -97,6 +97,10 @@ export type Acoes = {
   apagarLancamento: (id: string) => void
   /** Repete um lançamento no mês seguinte, com o mesmo dia e valor. */
   repetirLancamento: (id: string) => void
+  /** A conta foi paga ou recebida hoje: vira dinheiro que andou. */
+  baixarConta: (id: string) => void
+  /** Desfaz a baixa: volta a ser conta a vencer. */
+  reabrirConta: (id: string) => void
 
   salvarAparencia: (aparencia: Aparencia) => void
   restaurarDemonstracao: () => void
@@ -567,6 +571,7 @@ export function ProvedorDados({ children }: { children: ReactNode }) {
           id: novoId('lc'),
           tipo: 'saida',
           data: hoje,
+          vencimento: '',
           valor: 0,
           categoria: 'outra-saida',
           descricao: '',
@@ -606,15 +611,40 @@ export function ProvedorDados({ children }: { children: ReactNode }) {
           const original = a.lancamentos.find((l) => l.id === id)
           if (!original) return a
           const hoje = hojeISO()
-          const seguinte = somarMesesISO(original.data, 1)
-          const copia: Lancamento = {
-            ...original,
-            id: novoId('lc'),
-            data: seguinte > hoje ? hoje : seguinte,
-            criadoEm: hoje,
-          }
+          // A conta a vencer repete o vencimento e continua em aberto; a
+          // que já foi paga repete a data, sem nunca cair no futuro.
+          const copia: Lancamento = original.data
+            ? {
+                ...original,
+                id: novoId('lc'),
+                data: somarMesesISO(original.data, 1) > hoje ? hoje : somarMesesISO(original.data, 1),
+                criadoEm: hoje,
+              }
+            : {
+                ...original,
+                id: novoId('lc'),
+                vencimento: somarMesesISO(original.vencimento, 1),
+                criadoEm: hoje,
+              }
           return { ...a, lancamentos: [copia, ...a.lancamentos] }
         }),
+
+      baixarConta: (id) =>
+        mudar((a) => ({
+          ...a,
+          lancamentos: a.lancamentos.map((l) =>
+            l.id === id && !l.data ? { ...l, data: hojeISO() } : l,
+          ),
+        })),
+
+      reabrirConta: (id) =>
+        mudar((a) => ({
+          ...a,
+          lancamentos: a.lancamentos.map((l) =>
+            // Sem vencimento não há conta para onde voltar.
+            l.id === id && l.vencimento ? { ...l, data: '' } : l,
+          ),
+        })),
 
       /* ---------------- aparência ---------------- */
       salvarAparencia: (aparencia) => mudar((a) => ({ ...a, aparencia })),

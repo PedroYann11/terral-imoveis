@@ -70,6 +70,7 @@ export const APARENCIA: Aparencia = {
   ],
 
   taxaAdministracaoPadrao: 10,
+  diaRepasse: 20,
   comissaoVendaPadrao: 6,
   divisaoCorretorPadrao: 40,
   mensagens: {},

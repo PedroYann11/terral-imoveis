@@ -16,7 +16,14 @@
  * Nada neste arquivo sabe de tela.
  */
 
-import { competenciaDe } from '@/lib/formato'
+import {
+  competenciaCurta,
+  competenciaDe,
+  diferencaDias,
+  hojeISO,
+  somarDias,
+  somarMeses,
+} from '@/lib/formato'
 import type { Dados, Lancamento, TipoLancamento } from '@/lib/tipos'
 
 /* ------------------------------------------------------------------ *
@@ -37,6 +44,10 @@ export const CATEGORIAS: Categoria[] = [
   /* ---- entradas ---- */
   { id: 'comissao-venda', nome: 'Comissão de venda', tipo: 'entrada', grupo: 'Operação', doSistema: true },
   { id: 'taxa-administracao', nome: 'Taxa de administração', tipo: 'entrada', grupo: 'Operação', doSistema: true },
+  // O aluguel inteiro cai na conta da corretora e quase todo ele sai de
+  // novo no repasse. É dinheiro de terceiro passando: tem de entrar, ou a
+  // saída do repasse ficaria sozinha e o mês fecharia no vermelho.
+  { id: 'aluguel-inquilino', nome: 'Aluguel do inquilino', tipo: 'entrada', grupo: 'Dinheiro de terceiro', doSistema: true },
   { id: 'taxa-cadastro', nome: 'Taxa de cadastro e análise', tipo: 'entrada', grupo: 'Serviço' },
   { id: 'vistoria', nome: 'Vistoria e laudo', tipo: 'entrada', grupo: 'Serviço' },
   { id: 'assessoria', nome: 'Assessoria de documentação', tipo: 'entrada', grupo: 'Serviço' },
@@ -115,7 +126,9 @@ export function movimentos(d: Dados): Movimento[] {
   // `?? []` por causa de quem já usa a demonstração: o estado guardado no
   // navegador dele foi salvo antes de o caixa existir.
   ;(d.lancamentos ?? [])
-    .filter((l) => l.ativo)
+    // Sem data, é conta a vencer: ainda não é dinheiro. Ela vive em
+    // `contas()`, e só entra aqui no dia em que receber baixa.
+    .filter((l) => l.ativo && l.data)
     .forEach((l) => {
       const quem =
         nomeDaPessoa(l.pessoaId) || nomeDoMembro(l.corretorId) || tituloDoImovel(l.imovelId)
@@ -168,21 +181,23 @@ export function movimentos(d: Dados): Movimento[] {
       }
     })
 
-  /* ---- taxa de administração: no dia em que o inquilino pagou ---- */
+  /* ---- aluguel do inquilino: no dia em que ele pagou ---- */
+  // Entra o aluguel inteiro, não só a taxa. O extrato do banco mostra os
+  // R$ 2.200 chegando e os R$ 1.980 saindo no repasse; se o caixa
+  // guardasse só os R$ 220 da casa, a saída do repasse ficaria sem par e
+  // todo mês com contrato ativo fecharia negativo.
   d.parcelas
     .filter((p) => p.status === 'paga' && p.pagoEm)
     .forEach((p) => {
       const contrato = d.contratos.find((c) => c.id === p.contratoId)
       if (!contrato) return
-      const taxa = Math.round((p.valor * contrato.taxaAdministracao) / 100)
-      if (taxa <= 0) return
       lista.push({
         id: `mv-${p.id}`,
         data: p.pagoEm!,
         tipo: 'entrada',
-        valor: taxa,
-        categoriaId: 'taxa-administracao',
-        descricao: tituloDoImovel(contrato.imovelId) || 'Aluguel',
+        valor: p.valor,
+        categoriaId: 'aluguel-inquilino',
+        descricao: `Aluguel de ${competenciaCurta(p.competencia)} · ${tituloDoImovel(contrato.imovelId) || 'imóvel'}`,
         quem: nomeDaPessoa(contrato.inquilinoId),
         origem: 'taxa',
         lancamento: null,
@@ -210,6 +225,160 @@ export function movimentos(d: Dados): Movimento[] {
     })
 
   return lista.sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : a.id < b.id ? 1 : -1))
+}
+
+/* ------------------------------------------------------------------ *
+ *  Contas a vencer
+ * ------------------------------------------------------------------ */
+
+/** Quando a corretora repassa, se o dono ainda não escolheu o dia. */
+export const DIA_REPASSE_PADRAO = 20
+
+export type Conta = {
+  id: string
+  tipo: TipoLancamento
+  valor: number
+  /** AAAA-MM-DD. */
+  vencimento: string
+  /**
+   * A data é um palpite da casa, não um boleto. Comissão de venda cai na
+   * escritura, e escritura não tem dia marcado — dizer "vence" ali seria
+   * inventar prazo que ninguém combinou.
+   */
+  estimado: boolean
+  descricao: string
+  quem: string
+  categoriaId: string
+  origem: OrigemMovimento
+  /** Só a conta digitada recebe baixa aqui; o resto tem tela própria. */
+  lancamento: Lancamento | null
+  destino: string | null
+}
+
+/** Último dia do mês de uma competência AAAA-MM. */
+const fimDaCompetencia = (competencia: string) =>
+  somarDias(somarMeses(`${competencia}-01`, 1), -1)
+
+/**
+ * O que ainda vai acontecer, dos dois lados.
+ *
+ * Digitado: a conta de luz que chegou e vence dia 20. Do sistema: o
+ * aluguel que o inquilino ainda não pagou, o repasse que a casa ainda
+ * não devolveu e a comissão de venda fechada que ainda não caiu.
+ *
+ * O repasse vence no dia que o dono escolhe em Aparência: toda corretora
+ * tem um ("repassamos todo dia 10"), e segurar dinheiro de terceiro
+ * depois disso é o atraso que estraga a relação com o proprietário.
+ */
+export function contas(d: Dados): Conta[] {
+  const lista: Conta[] = []
+  const diaRepasse = d.aparencia?.diaRepasse || DIA_REPASSE_PADRAO
+
+  const tituloDoImovel = (id: string) => d.imoveis.find((i) => i.id === id)?.titulo ?? ''
+  const nomeDaPessoa = (id: string) => d.pessoas.find((p) => p.id === id)?.nome ?? ''
+  const nomeDoMembro = (id: string) => d.membros.find((m) => m.id === id)?.nome ?? ''
+
+  ;(d.lancamentos ?? [])
+    .filter((l) => l.ativo && !l.data && l.vencimento)
+    .forEach((l) => {
+      lista.push({
+        id: l.id,
+        tipo: l.tipo,
+        valor: l.valor,
+        vencimento: l.vencimento,
+        estimado: false,
+        descricao: l.descricao,
+        quem: nomeDaPessoa(l.pessoaId) || nomeDoMembro(l.corretorId) || tituloDoImovel(l.imovelId),
+        categoriaId: l.categoria,
+        origem: 'manual',
+        lancamento: l,
+        destino: null,
+      })
+    })
+
+  /* ---- aluguel que ainda não entrou ---- */
+  d.parcelas
+    .filter((p) => p.status !== 'paga')
+    .forEach((p) => {
+      const contrato = d.contratos.find((c) => c.id === p.contratoId)
+      lista.push({
+        id: `ct-${p.id}`,
+        tipo: 'entrada',
+        valor: p.valor,
+        vencimento: p.vencimento,
+        estimado: false,
+        descricao: `Aluguel de ${competenciaCurta(p.competencia)} · ${
+          contrato ? tituloDoImovel(contrato.imovelId) : 'imóvel'
+        }`,
+        quem: contrato ? nomeDaPessoa(contrato.inquilinoId) : '',
+        categoriaId: 'aluguel-inquilino',
+        origem: 'taxa',
+        lancamento: null,
+        destino: '/painel/locacao',
+      })
+    })
+
+  /* ---- repasse que a casa ainda não devolveu ---- */
+  d.repasses
+    .filter((r) => r.status === 'previsto')
+    .forEach((r) => {
+      const contrato = d.contratos.find((c) => c.id === r.contratoId)
+      // Vence no dia que o dono escolheu — ou dois dias depois de o
+      // aluguel entrar, se ele entrou atrasado. Não existe repassar antes
+      // de receber.
+      const parcela = d.parcelas.find(
+        (p) => p.contratoId === r.contratoId && p.competencia === r.competencia,
+      )
+      const doDia = `${r.competencia}-${String(diaRepasse).padStart(2, '0')}`
+      const dePagamento = parcela?.pagoEm ? somarDias(parcela.pagoEm, 2) : doDia
+      lista.push({
+        id: `ct-${r.id}`,
+        tipo: 'saida',
+        valor: r.valorRepassado,
+        vencimento: dePagamento > doDia ? dePagamento : doDia,
+        estimado: false,
+        descricao: contrato ? tituloDoImovel(contrato.imovelId) : 'Aluguel',
+        quem: contrato ? nomeDaPessoa(contrato.proprietarioId) : '',
+        categoriaId: 'repasse-proprietario',
+        origem: 'repasse',
+        lancamento: null,
+        destino: '/painel/locacao',
+      })
+    })
+
+  /* ---- comissão fechada que ainda não caiu ---- */
+  d.comissoes
+    .filter((c) => c.status === 'prevista')
+    .forEach((c) => {
+      const negocio = d.negocios.find((n) => n.id === c.negocioId)
+      lista.push({
+        id: `ct-${c.id}`,
+        tipo: 'entrada',
+        valor: c.valorTotal,
+        vencimento: fimDaCompetencia(c.competencia),
+        estimado: true,
+        descricao: negocio ? tituloDoImovel(negocio.imovelId) : 'Venda fechada',
+        quem: nomeDoMembro(c.corretorId),
+        categoriaId: 'comissao-venda',
+        origem: 'comissao',
+        lancamento: null,
+        destino: '/painel/negocios',
+      })
+    })
+
+  return lista.sort((a, b) => (a.vencimento < b.vencimento ? -1 : a.vencimento > b.vencimento ? 1 : 0))
+}
+
+/** Vencida, vence nos próximos sete dias, ou depois disso. */
+export type Prazo = 'vencida' | 'semana' | 'depois'
+
+export function prazoDe(conta: Conta, hoje = hojeISO()): Prazo {
+  if (conta.vencimento < hoje) return 'vencida'
+  return diferencaDias(hoje, conta.vencimento) <= 7 ? 'semana' : 'depois'
+}
+
+export function somarContas(lista: Conta[], tipo: TipoLancamento): number {
+  return lista.filter((c) => c.tipo === tipo).reduce((s, c) => s + c.valor, 0)
 }
 
 /* ------------------------------------------------------------------ *
