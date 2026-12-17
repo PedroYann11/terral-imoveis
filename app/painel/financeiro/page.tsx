@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import Tela, { Bloco, Numeros } from '@/components/painel/Tela'
 import BotaoWhatsapp from '@/components/painel/BotaoWhatsapp'
 import Caixa from '@/components/painel/Caixa'
+import Contas from '@/components/painel/Contas'
 import Icone from '@/components/base/Icone'
 import Vazio from '@/components/base/Vazio'
 import ListaQueRecolhe from '@/components/base/ListaQueRecolhe'
@@ -24,6 +25,7 @@ import {
   valorCurto,
 } from '@/lib/formato'
 import { comissaoRecebidaNoMes, taxaRecebidaNoMes } from '@/lib/consultas'
+import { contas, prazoDe } from '@/lib/caixa'
 
 const CORES = ['var(--marca)', 'var(--destaque)']
 
@@ -34,10 +36,20 @@ export default function TelaFinanceiro() {
   const diaDeHoje = Number(hoje.slice(8, 10))
 
   const [escolhido, escolher] = useState(mes)
-  /** `resumo` é a leitura do mês; `caixa` é o trabalho do dia. */
-  const [visao, definirVisao] = useState<'resumo' | 'caixa'>('resumo')
+  /**
+   * `resumo` é a leitura do mês; `caixa` é o que já andou; `vencer` é o
+   * que ainda vai acontecer. Três vistas da mesma planilha.
+   */
+  const [visao, definirVisao] = useState<'resumo' | 'caixa' | 'vencer'>('resumo')
   /** Cada clique em "Novo lançamento" vira um pedido para o caixa abrir a ficha. */
   const [pedidoNovo, pedir] = useState(0)
+
+  /* O pedido zera ao trocar de vista: senão a vista que entra nasce com um
+     pedido antigo pendente e abre uma ficha em branco sem ninguém pedir. */
+  const trocarVisao = (nova: 'resumo' | 'caixa' | 'vencer') => {
+    pedir(0)
+    definirVisao(nova)
+  }
 
   const meses = useMemo(() => competenciasAte(mes, 12), [mes])
 
@@ -80,6 +92,12 @@ export default function TelaFinanceiro() {
 
   const atrasadas = dados.parcelas.filter((p) => p.status === 'atrasada')
   const valorAtrasado = atrasadas.reduce((s, p) => s + p.valor, 0)
+
+  /** Quantas contas já venceram — o número que vai na pílula "A vencer". */
+  const contasVencidas = useMemo(
+    () => (souDono ? contas(dados).filter((c) => prazoDe(c, hoje) === 'vencida').length : 0),
+    [dados, hoje, souDono],
+  )
 
   /* ---------- o mês escolhido ---------- */
 
@@ -143,7 +161,9 @@ export default function TelaFinanceiro() {
         souDono
           ? visao === 'caixa'
             ? 'Entrou, saiu e o que sobrou — o que antes ficava na planilha'
-            : `${reais(entrouMes)} entraram em ${competenciaPorExtenso(mes)}`
+            : visao === 'vencer'
+              ? 'O que ainda vai vencer, dos dois lados'
+              : `${reais(entrouMes)} entraram em ${competenciaPorExtenso(mes)}`
           : 'A sua parte das comissões'
       }
       acoes={
@@ -151,6 +171,11 @@ export default function TelaFinanceiro() {
           <button type="button" className="botao" onClick={() => pedir((n) => n + 1)}>
             <Icone nome="mais" tamanho={16} />
             Novo lançamento
+          </button>
+        ) : visao === 'vencer' ? (
+          <button type="button" className="botao" onClick={() => pedir((n) => n + 1)}>
+            <Icone nome="mais" tamanho={16} />
+            Nova conta
           </button>
         ) : (
           <button
@@ -170,28 +195,39 @@ export default function TelaFinanceiro() {
         {competenciaPorExtenso(escolhido)}, emitido em {dataPorExtenso(hoje)} de {hoje.slice(0, 4)}
       </p>
 
-      {/* Duas vistas da mesma tela: a leitura do mês e o caderno do dia.
-          Só o dono tem caixa — o corretor vê a comissão dele, e mais nada. */}
+      {/* Três vistas da mesma tela: a leitura do mês, o caderno do dia e a
+          agenda do que vem. Só o dono tem caixa — o corretor vê a comissão
+          dele, e mais nada. */}
       {souDono && (
         <div className="pilulas nao-imprime" style={{ marginBottom: 'var(--e-4)' }}>
           <button
             type="button"
             className={`pilula${visao === 'resumo' ? ' ativa' : ''}`}
-            onClick={() => definirVisao('resumo')}
+            onClick={() => trocarVisao('resumo')}
           >
             <Icone nome="grafico" tamanho={14} /> Resumo
           </button>
           <button
             type="button"
             className={`pilula${visao === 'caixa' ? ' ativa' : ''}`}
-            onClick={() => definirVisao('caixa')}
+            onClick={() => trocarVisao('caixa')}
           >
             <Icone nome="dinheiro" tamanho={14} /> Caixa
+          </button>
+          <button
+            type="button"
+            className={`pilula${visao === 'vencer' ? ' ativa' : ''}`}
+            onClick={() => trocarVisao('vencer')}
+          >
+            <Icone nome="agenda" tamanho={14} /> A vencer
+            {contasVencidas > 0 && <b>{contasVencidas}</b>}
           </button>
         </div>
       )}
 
-      {visao === 'caixa' && souDono ? (
+      {visao === 'vencer' && souDono ? (
+        <Contas pedidoNovo={pedidoNovo} />
+      ) : visao === 'caixa' && souDono ? (
         <Caixa mes={escolhido} meses={meses} aoTrocarMes={escolher} pedidoNovo={pedidoNovo} />
       ) : (
         <>

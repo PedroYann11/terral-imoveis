@@ -26,10 +26,16 @@ const FORMAS: Array<{ id: FormaPagamento; nome: string }> = [
  */
 export default function FichaLancamento({
   lancamento,
+  comoConta = false,
   aoFechar,
 }: {
   /** Nulo para um lançamento novo. */
   lancamento: Lancamento | null
+  /**
+   * Abre já no modo "vai vencer". Quem clica em "Nova conta" dentro da
+   * agenda não quer lançar dinheiro que já andou — quer agendar o boleto.
+   */
+  comoConta?: boolean
   aoFechar: () => void
 }) {
   const { dados, tudo, acoes } = usePainel()
@@ -39,7 +45,8 @@ export default function FichaLancamento({
       lancamento ?? {
         id: '',
         tipo: 'saida',
-        data: hojeISO(),
+        data: comoConta ? '' : hojeISO(),
+        vencimento: comoConta ? hojeISO() : '',
         valor: 0,
         categoria: 'outra-saida',
         descricao: '',
@@ -56,6 +63,16 @@ export default function FichaLancamento({
 
   const campo = <C extends keyof Lancamento>(chave: C, valor: Lancamento[C]) =>
     definir((atual) => ({ ...atual, [chave]: valor }))
+
+  /** Sem data, é conta a vencer: ainda não é dinheiro, é promessa. */
+  const aVencer = !r.data
+
+  const trocarQuando = (modo: 'andou' | 'vence') =>
+    definir((atual) =>
+      modo === 'andou'
+        ? { ...atual, data: atual.data || atual.vencimento || hojeISO() }
+        : { ...atual, vencimento: atual.vencimento || atual.data || hojeISO(), data: '' },
+    )
 
   /** Trocar entrada por saída troca o catálogo: categoria de uma não serve na outra. */
   const trocarTipo = (tipo: TipoLancamento) =>
@@ -81,9 +98,11 @@ export default function FichaLancamento({
       ? 'Falta o valor.'
       : !r.descricao.trim()
         ? 'Falta dizer o que foi — é o que você vai procurar daqui a seis meses.'
-        : r.data > hojeISO()
-          ? 'A data está no futuro. Lançamento é dinheiro que já andou.'
-          : ''
+        : aVencer && !r.vencimento
+          ? 'Falta o vencimento.'
+          : !aVencer && r.data > hojeISO()
+            ? 'A data está no futuro. Lançamento é dinheiro que já andou — se ainda vai vencer, use "Vai vencer".'
+            : ''
 
   const salvar = () => {
     if (impedimento) return
@@ -97,11 +116,19 @@ export default function FichaLancamento({
     <Folha
       aberta
       aoFechar={aoFechar}
-      titulo={lancamento ? 'Lançamento' : 'Novo lançamento'}
+      titulo={
+        lancamento ? (aVencer ? 'Conta a vencer' : 'Lançamento') : aVencer ? 'Nova conta' : 'Novo lançamento'
+      }
       linha={
         <>
           <span className={`etiqueta ${r.tipo === 'entrada' ? 'ok' : 'alerta'}`}>
-            {r.tipo === 'entrada' ? 'entrou' : 'saiu'}
+            {aVencer
+              ? r.tipo === 'entrada'
+                ? 'a receber'
+                : 'a pagar'
+              : r.tipo === 'entrada'
+                ? 'entrou'
+                : 'saiu'}
           </span>
           <span>{reais(r.valor)}</span>
           {r.fixo && <span className="etiqueta">todo mês</span>}
@@ -109,6 +136,34 @@ export default function FichaLancamento({
       }
       acoes={
         <>
+          {lancamento && aVencer && (
+            <button
+              type="button"
+              className="botao contorno pequeno"
+              onClick={() => {
+                acoes.baixarConta(lancamento.id)
+                aoFechar()
+              }}
+              data-dica="Marca como paga ou recebida hoje. A conta sai daqui e vira linha do caixa."
+            >
+              <Icone nome="certo" tamanho={15} />
+              {r.tipo === 'entrada' ? 'Recebi' : 'Paguei'}
+            </button>
+          )}
+          {lancamento && !aVencer && lancamento.vencimento && (
+            <button
+              type="button"
+              className="botao limpo pequeno"
+              onClick={() => {
+                acoes.reabrirConta(lancamento.id)
+                aoFechar()
+              }}
+              data-dica="Desfaz a baixa: a conta volta para a lista do que ainda vai vencer."
+            >
+              <Icone nome="seta-esquerda" tamanho={15} />
+              Desfazer baixa
+            </button>
+          )}
           {lancamento && (
             <button
               type="button"
@@ -142,13 +197,13 @@ export default function FichaLancamento({
           </button>
           <button type="button" className="botao" onClick={salvar} disabled={!!impedimento}>
             <Icone nome="certo" tamanho={15} />
-            {lancamento ? 'Salvar' : 'Lançar'}
+            {lancamento ? 'Salvar' : aVencer ? 'Agendar' : 'Lançar'}
           </button>
         </>
       }
     >
       <div className="grade-campos">
-        <div className="campo largo">
+        <div className="campo">
           <span>O dinheiro</span>
           <div className="pilulas">
             <button
@@ -156,14 +211,34 @@ export default function FichaLancamento({
               className={`pilula${r.tipo === 'saida' ? ' ativa' : ''}`}
               onClick={() => trocarTipo('saida')}
             >
-              <Icone nome="seta-baixo" tamanho={14} /> Saiu
+              <Icone nome="seta-baixo" tamanho={14} /> {aVencer ? 'A pagar' : 'Saiu'}
             </button>
             <button
               type="button"
               className={`pilula${r.tipo === 'entrada' ? ' ativa' : ''}`}
               onClick={() => trocarTipo('entrada')}
             >
-              <Icone nome="seta-cima" tamanho={14} /> Entrou
+              <Icone nome="seta-cima" tamanho={14} /> {aVencer ? 'A receber' : 'Entrou'}
+            </button>
+          </div>
+        </div>
+
+        <div className="campo">
+          <span>Quando</span>
+          <div className="pilulas">
+            <button
+              type="button"
+              className={`pilula${!aVencer ? ' ativa' : ''}`}
+              onClick={() => trocarQuando('andou')}
+            >
+              <Icone nome="certo" tamanho={14} /> Já aconteceu
+            </button>
+            <button
+              type="button"
+              className={`pilula${aVencer ? ' ativa' : ''}`}
+              onClick={() => trocarQuando('vence')}
+            >
+              <Icone nome="agenda" tamanho={14} /> Vai vencer
             </button>
           </div>
         </div>
@@ -183,15 +258,26 @@ export default function FichaLancamento({
           </span>
         </label>
 
-        <label className="campo">
-          <span>Dia em que o dinheiro andou</span>
-          <input
-            type="date"
-            value={r.data}
-            max={hojeISO()}
-            onChange={(e) => campo('data', e.target.value)}
-          />
-        </label>
+        {aVencer ? (
+          <label className="campo">
+            <span>Vence em</span>
+            <input
+              type="date"
+              value={r.vencimento}
+              onChange={(e) => campo('vencimento', e.target.value)}
+            />
+          </label>
+        ) : (
+          <label className="campo">
+            <span>Dia em que o dinheiro andou</span>
+            <input
+              type="date"
+              value={r.data}
+              max={hojeISO()}
+              onChange={(e) => campo('data', e.target.value)}
+            />
+          </label>
+        )}
 
         <label className="campo largo">
           <span>O que foi</span>

@@ -531,6 +531,11 @@ a.linha:hover { background: var(--areia); }
   flex-wrap: wrap;
 }
 
+/* Dentro da faixa de filtros o grupo de pílulas desce inteiro para a
+   linha de baixo em vez de ser espremido: como cada pílula é `nowrap`,
+   encolher o grupo empurrava a última para fora da tela do celular. */
+.filtros > .pilulas { flex-shrink: 0; }
+
 .pilula {
   /* `inline-flex` por causa do ícone: como todo svg aqui é `display: block`,
      sem isto ele quebrava a linha e o rótulo caía embaixo do desenho. */
@@ -1692,6 +1697,16 @@ a.linha:hover { background: var(--areia); }
   .pilulas::-webkit-scrollbar,
   .filtros::-webkit-scrollbar { display: none; }
 
+  /* Um grupo de pílulas dentro da faixa de filtros não vira uma segunda
+     faixa de rolagem: quem rola é a de fora. Sem isto ele herdava a
+     margem negativa da faixa e a última pílula saía da tela. */
+  .filtros > .pilulas {
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    padding-bottom: 0;
+  }
+
   .pilula, .filtro-select { flex-shrink: 0; }
   .busca { min-width: 190px; }
 
@@ -2353,3 +2368,100 @@ a.linha:hover { background: var(--areia); }
   outline-offset: -2px;
 }
 .tabela tr.clicavel:hover .caixa-origem { color: var(--marca); }
+
+/* ---------- a agenda do que ainda vai vencer ---------- */
+
+/* Faixa de grupo dentro da própria tabela — "Vencidas", "nos próximos 7
+   dias", "depois disso". Três tabelas separadas obrigariam o dono a
+   comparar três listas; uma lista só se lê de cima para baixo, e a cor
+   da faixa já diz onde o problema começa. */
+.tabela-grupo th {
+  position: static;
+  padding: var(--e-3) var(--e-3) var(--e-2);
+  border-bottom: 1px solid var(--linha);
+  background: var(--areia);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.tabela-grupo th:first-child { border-radius: var(--raio-1) 0 0 0; }
+.tabela-grupo th:last-child {
+  border-radius: 0 var(--raio-1) 0 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.grupo-somas {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: var(--e-3);
+  white-space: nowrap;
+}
+
+.grupo-somas .ganho { color: var(--ok); }
+.tabela-grupo.vencida .grupo-somas .ganho { color: inherit; }
+
+.tabela-grupo.vencida th {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.tabela-grupo.semana th {
+  background: var(--alerta-fundo);
+  color: var(--alerta);
+}
+
+/* "em 3 dias", "venceu há 5 dias": a conta só faz sentido com a distância
+   até hoje. A data sozinha obriga a contar nos dedos. */
+.prazo,
+.prazo-estourado {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.prazo { color: var(--tinta-3); }
+.prazo-estourado { color: var(--erro); }
+
+@container (max-width: 560px) {
+  /* A faixa de grupo não vira cartão: continua uma linha de duas pontas. */
+  .caixa-tabela tr.tabela-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px var(--e-3);
+    grid-template-areas: none;
+    padding: var(--e-4) 0 var(--e-2);
+    border-bottom: 0;
+  }
+
+  .caixa-tabela tr.tabela-grupo th {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .caixa-tabela tr.tabela-grupo.vencida { color: var(--erro); }
+
+  /* Os rótulos da agenda ocupam os mesmos lugares que os do caixa. */
+  .caixa-tabela td[data-rotulo='Vence'] {
+    grid-area: dia;
+    align-self: end;
+    text-align: right;
+    font-size: var(--t-xs);
+  }
+
+  .caixa-tabela td[data-rotulo='Vence'] .prazo,
+  .caixa-tabela td[data-rotulo='Vence'] .prazo-estourado { display: inline; margin-left: 4px; }
+
+  .caixa-tabela td[data-rotulo='O que é'] { grid-area: titulo; }
+}
