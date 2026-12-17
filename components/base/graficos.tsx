@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import Link from 'next/link'
 import { competenciaCurta, variacao } from '@/lib/formato'
 import Icone from './Icone'
 
@@ -28,6 +29,7 @@ export function Numero({
   dica,
   rodape,
   contra = 'que o mês passado',
+  href,
 }: {
   rotulo: string
   /** Já formatado: "R$ 48.200", "14", "9,2%". */
@@ -40,13 +42,19 @@ export function Numero({
   rodape?: ReactNode
   /** Contra o que está comparando. Padrão: o mês passado. */
   contra?: string
+  /**
+   * Para onde o número leva. Todo número que o dono olha de manhã é uma
+   * pergunta ("quem está em atraso?"), e a resposta está noutra tela —
+   * então o cartão vira link, com seta e realce ao passar o mouse.
+   */
+  href?: string
 }) {
   const comparar = atual !== undefined && anterior !== undefined
   const v = comparar ? variacao(atual, anterior) : null
   const boaNoticia = v && v.sentido !== 'igual' ? (v.sentido === 'subiu') === subirEBom : null
 
-  return (
-    <div className="numero-caixa">
+  const dentro = (
+    <>
       <span className="numero-rotulo">
         {rotulo}
         {dica && (
@@ -54,6 +62,7 @@ export function Numero({
             <Icone nome="info" tamanho={13} />
           </i>
         )}
+        {href && <Icone nome="seta-direita" tamanho={14} className="numero-seta" />}
       </span>
 
       <strong className="numero-valor numero">{valor}</strong>
@@ -71,8 +80,18 @@ export function Numero({
       )}
 
       {rodape && <span className="numero-rodape">{rodape}</span>}
-    </div>
+    </>
   )
+
+  if (href) {
+    return (
+      <Link href={href} className="numero-caixa clicavel">
+        {dentro}
+      </Link>
+    )
+  }
+
+  return <div className="numero-caixa">{dentro}</div>
 }
 
 /* ================================================================== *

@@ -16,14 +16,20 @@ export default function Tela({
   linha,
   acoes,
   children,
+  className = '',
 }: {
   titulo: string
   linha?: ReactNode
   acoes?: ReactNode
   children: ReactNode
+  /**
+   * `estreita` para telas de formulário. Lista e painel ocupam a tela
+   * inteira; campo de texto esticado em 1.600px ninguém lê nem preenche.
+   */
+  className?: string
 }) {
   return (
-    <div className="tela">
+    <div className={`tela ${className}`}>
       <header className="tela-topo">
         <div>
           <h1>{titulo}</h1>

@@ -138,6 +138,7 @@ export default function TelaNegocios() {
         />
         {pode('ver-dinheiro') && (
           <Numero
+            href="/painel/financeiro"
             rotulo="Comissão do mês"
             valor={valorCurto(comissaoPrevista)}
             dica="Comissão gerada pelas vendas fechadas neste mês, antes da divisão com o corretor."

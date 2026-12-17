@@ -136,12 +136,14 @@ export default function TelaLocacao() {
           dica="Soma dos aluguéis dos contratos em vigor. É o que passa pela corretora todo mês."
         />
         <Numero
+          href="/painel/financeiro"
           rotulo="Taxa prevista no mês"
           valor={valorCurto(taxaPrevista)}
           rodape={`${reais(taxaRecebida)} já entraram`}
           dica="A parte da corretora se todos os aluguéis deste mês forem pagos. O rodapé é o que já caiu."
         />
         <Numero
+          href="/painel/financeiro"
           rotulo="Em atraso"
           valor={valorCurto(valorAtrasado)}
           rodape={

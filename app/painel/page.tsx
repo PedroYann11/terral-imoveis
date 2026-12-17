@@ -121,12 +121,14 @@ export default function Inicio() {
       {/* ---------- números ---------- */}
       <Numeros>
         <Numero
+          href="/painel/imoveis"
           rotulo={pode('ver-tudo') ? 'Imóveis no ar' : 'Meus imóveis no ar'}
           valor={String(noAr.length)}
           rodape={`${dados.imoveis.filter((i) => i.ativo).length} na carteira`}
           dica="Imóvel ativo, disponível e com preço. É o que o site mostra agora."
         />
         <Numero
+          href="/painel/visitas"
           rotulo="Visitas nos próximos 7 dias"
           valor={String(visitasSemana)}
           atual={visitasSemana}
@@ -136,6 +138,7 @@ export default function Inicio() {
         />
         {pode('gerir-negocio') && (
           <Numero
+            href="/painel/negocios"
             rotulo="Na mesa agora"
             valor={reais(valorEmProposta(dados))}
             rodape={`${plural(
@@ -148,6 +151,7 @@ export default function Inicio() {
         )}
         {pode('ver-dinheiro') ? (
           <Numero
+            href="/painel/financeiro"
             rotulo="Entrou até hoje"
             valor={reais(receitaDoMes(dados, mes, diaDeHoje))}
             atual={receitaDoMes(dados, mes, diaDeHoje)}
@@ -158,7 +162,8 @@ export default function Inicio() {
         ) : (
           membro?.nivel === 'corretor' && (
             <Numero
-              rotulo="Minha comissão até hoje"
+              href="/painel/negocios"
+            rotulo="Minha comissão até hoje"
               valor={reais(minhaComissao)}
               atual={minhaComissao}
               anterior={minhaComissaoPassada}
@@ -169,6 +174,7 @@ export default function Inicio() {
         )}
         {membro?.nivel === 'atendimento' && (
           <Numero
+            href="/painel/pessoas"
             rotulo="Interessados novos na semana"
             valor={String(
               dados.pessoas.filter(
@@ -180,7 +186,11 @@ export default function Inicio() {
         )}
       </Numeros>
 
-      <div className="duas-colunas">
+      <div className="grade">
+        {/* O dia a dia à esquerda, as duas leituras de números à direita.
+           As duas colunas são da mesma linha da grade, então terminam
+           juntas: nada de bloco curto com um vão embaixo. */}
+        <div className="pilha col-7">
         {/* ---------- agenda ---------- */}
         <Bloco
           titulo="Agenda"
@@ -245,42 +255,6 @@ export default function Inicio() {
           </div>
         </Bloco>
 
-        {/* ---------- funil ---------- */}
-        {pode('gerir-negocio') && (
-          <Bloco
-            titulo="Funil de venda"
-            icone="funil"
-            dica="Quantos negócios estão em cada etapa. Passe o mouse para ver o valor."
-            acao={
-              <Link href="/painel/negocios" className="botao limpo pequeno">
-                Abrir
-                <Icone nome="seta-direita" tamanho={14} />
-              </Link>
-            }
-          >
-            {funil.every((f) => f.valor === 0) ? (
-              <Vazio icone="funil" titulo="Nenhum negócio aberto" />
-            ) : (
-              <Barras itens={funil} />
-            )}
-          </Bloco>
-        )}
-      </div>
-
-      <div className="duas-colunas">
-        {/* ---------- mais vistos ---------- */}
-        <Bloco
-          titulo="Mais vistos no site"
-          icone="olho"
-          dica="Visualizações da ficha no site público, desde o cadastro."
-        >
-          {maisVistos.length === 0 ? (
-            <Vazio icone="olho" titulo="Nenhum imóvel no ar" />
-          ) : (
-            <Barras itens={maisVistos} formatar={(n) => n.toLocaleString('pt-BR')} />
-          )}
-        </Bloco>
-
         {/* ---------- parados ---------- */}
         <Bloco
           titulo="Parados há mais de 2 meses"
@@ -333,6 +307,45 @@ export default function Inicio() {
             )}
           </div>
         </Bloco>
+        </div>
+
+        <div className="pilha col-5 estica">
+        {/* ---------- funil ---------- */}
+        {pode('gerir-negocio') && (
+          <Bloco
+            className="estica"
+            titulo="Funil de venda"
+            icone="funil"
+            dica="Quantos negócios estão em cada etapa. Passe o mouse para ver o valor."
+            acao={
+              <Link href="/painel/negocios" className="botao limpo pequeno">
+                Abrir
+                <Icone nome="seta-direita" tamanho={14} />
+              </Link>
+            }
+          >
+            {funil.every((f) => f.valor === 0) ? (
+              <Vazio icone="funil" titulo="Nenhum negócio aberto" />
+            ) : (
+              <Barras itens={funil} />
+            )}
+          </Bloco>
+        )}
+
+        {/* ---------- mais vistos ---------- */}
+        <Bloco
+          className="estica"
+          titulo="Mais vistos no site"
+          icone="olho"
+          dica="Visualizações da ficha no site público, desde o cadastro."
+        >
+          {maisVistos.length === 0 ? (
+            <Vazio icone="olho" titulo="Nenhum imóvel no ar" />
+          ) : (
+            <Barras itens={maisVistos} formatar={(n) => n.toLocaleString('pt-BR')} />
+          )}
+        </Bloco>
+        </div>
       </div>
 
       {deHoje.length === 0 && daFrente.length > 0 && (

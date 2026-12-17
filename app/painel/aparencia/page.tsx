@@ -47,6 +47,7 @@ export default function TelaAparencia() {
 
   return (
     <Tela
+      className="estreita"
       titulo="Aparência"
       linha="O que você muda aqui aparece no site, sem pedir nada à Livo."
       acoes={

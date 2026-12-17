@@ -127,6 +127,10 @@ export default function TelaFinanceiro() {
     return dados.imoveis.find((i) => i.id === negocio?.imovelId)?.titulo ?? 'Imóvel'
   }
 
+  /* Quem divide a linha com o gráfico de meses. Sem a rosca, o gráfico
+     toma as doze colunas em vez de deixar um terço da tela vazio. */
+  const temRosca = souDono && (comissaoMes > 0 || taxaMes > 0)
+
   return (
     <Tela
       titulo="Financeiro"
@@ -166,6 +170,7 @@ export default function TelaFinanceiro() {
           }
         />
         <Numero
+          href="/painel/negocios"
           rotulo={souDono ? 'Comissão a receber' : 'Sua comissão a receber'}
           valor={valorCurto(aReceber)}
           rodape={plural(comissoesPrevistas.length, 'venda esperando', 'vendas esperando')}
@@ -173,6 +178,7 @@ export default function TelaFinanceiro() {
         />
         {souDono && (
           <Numero
+            href="/painel/locacao"
             rotulo="Repasse a pagar"
             valor={valorCurto(aPagar)}
             rodape={plural(repassesPendentes.length, 'proprietário', 'proprietários')}
@@ -181,6 +187,7 @@ export default function TelaFinanceiro() {
         )}
         {souDono && (
           <Numero
+            href="/painel/locacao"
             rotulo="Em atraso"
             valor={valorCurto(valorAtrasado)}
             rodape={
@@ -194,28 +201,61 @@ export default function TelaFinanceiro() {
         )}
       </Numeros>
 
-      <Bloco
-        titulo="Mês a mês"
-        icone="grafico"
-        dica="O que de fato entrou no caixa em cada mês, pelo dia do pagamento. Clique numa coluna para ver o mês embaixo."
-        acao={
-          escolhido !== mes && (
-            <button type="button" className="botao limpo pequeno" onClick={() => escolher(mes)}>
-              Voltar para {competenciaCurta(mes)}
-            </button>
-          )
-        }
-      >
-        <Colunas
-          competencias={meses}
-          series={series}
-          selecionada={escolhido}
-          aoSelecionar={escolher}
-          formatar={valorCurto}
-        />
-      </Bloco>
+      {/* ---------- o meio: as duas vistas de tendência, lado a lado ---------- */}
+      <div className="grade">
+        <Bloco
+          className={temRosca ? 'col-8' : 'col-12'}
+          titulo="Mês a mês"
+          icone="grafico"
+          dica="O que de fato entrou no caixa em cada mês, pelo dia do pagamento. Clique numa coluna para ver o mês embaixo."
+          acao={
+            escolhido !== mes && (
+              <button type="button" className="botao limpo pequeno" onClick={() => escolher(mes)}>
+                Voltar para {competenciaCurta(mes)}
+              </button>
+            )
+          }
+        >
+          <Colunas
+            competencias={meses}
+            series={series}
+            selecionada={escolhido}
+            aoSelecionar={escolher}
+            formatar={valorCurto}
+          />
+        </Bloco>
 
-      <div className="duas-colunas">
+        {temRosca && (
+          <Bloco
+            className="col-4"
+            titulo="De onde veio o dinheiro"
+            icone="funil"
+            dica="Venda é dinheiro grande e irregular; aluguel é pequeno e todo mês. Uma corretora saudável tem os dois."
+          >
+            <Rosca
+              fatias={[
+                { rotulo: 'Venda', valor: comissaoMes, cor: CORES[0] },
+                { rotulo: 'Aluguel', valor: taxaMes, cor: CORES[1] },
+              ]}
+              centroValor={valorCurto(comissaoMes + taxaMes)}
+              centroRotulo={competenciaCurta(escolhido)}
+              formatar={reais}
+            />
+            <p className="nota">
+              {comissaoMes + taxaMes === 0
+                ? 'Nada entrou neste mês.'
+                : `A taxa de aluguel pagou ${percentual((taxaMes / (comissaoMes + taxaMes)) * 100, 0)} do que entrou — é a parte que não depende de fechar venda.`}
+            </p>
+          </Bloco>
+        )}
+      </div>
+
+      {/* ---------- a base: as listas do dia ----------
+           À esquerda, duas listas curtas empilhadas; à direita, a longa.
+           As duas colunas fecham na mesma altura, então nenhuma delas
+           deixa meia tela de areia embaixo. */}
+      <div className="grade">
+        <div className="pilha col-5 estica">
         <Bloco
           titulo={`Comissões de ${competenciaPorExtenso(escolhido)}`}
           icone="dinheiro"
@@ -275,6 +315,64 @@ export default function TelaFinanceiro() {
           )}
         </Bloco>
 
+        {souDono && atrasadas.length > 0 && (
+          <Bloco
+            className="rola"
+            titulo="Aluguéis atrasados"
+            icone="alerta"
+            dica="Parcelas vencidas em qualquer mês. Cobrar cedo é o que evita virar dívida."
+            acao={<b className="bloco-valor">{reais(valorAtrasado)}</b>}
+          >
+          <ul className="linhas sem-moldura">
+            {atrasadas.map((p) => {
+              const contrato = dados.contratos.find((c) => c.id === p.contratoId)
+              const inquilino = dados.pessoas.find((x) => x.id === contrato?.inquilinoId)
+              const imovel = dados.imoveis.find((i) => i.id === contrato?.imovelId)
+              return (
+                <li key={p.id} className="linha">
+                  <span className="linha-corpo">
+                    <span className="linha-titulo">{inquilino?.nome ?? '—'}</span>
+                    <span className="linha-apoio">
+                      <span>{competenciaPorExtenso(p.competencia)}</span>
+                      <span>venceu em {formatarData(p.vencimento)}</span>
+                      <span>
+                        <Icone nome="casa" tamanho={13} />
+                        {imovel?.titulo ?? 'Imóvel'}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="linha-fim">
+                    <span className="linha-valor">{reais(p.valor)}</span>
+                    <span className="acoes-linha nao-imprime">
+                      <BotaoWhatsapp
+                        pessoa={inquilino}
+                        mensagem="locacao-atraso"
+                        campos={{
+                          competencia: competenciaPorExtenso(p.competencia),
+                          valor: reais(p.valor),
+                          vencimento: formatarData(p.vencimento),
+                        }}
+                        rotulo="Cobrar"
+                      />
+                      <button
+                        type="button"
+                        className="botao contorno pequeno"
+                        onClick={() => acoes.baixarParcela(p.id)}
+                        data-dica="Marca como paga e cria o repasse do proprietário."
+                      >
+                        Pagou
+                      </button>
+                    </span>
+                  </span>
+                </li>
+              )
+              })}
+            </ul>
+          </Bloco>
+        )}
+        </div>
+
+        <div className="pilha col-7 estica">
         {souDono && (
           <Bloco
             titulo={`Repasses de ${competenciaPorExtenso(escolhido)}`}
@@ -345,11 +443,10 @@ export default function TelaFinanceiro() {
             )}
           </Bloco>
         )}
-      </div>
 
-      <div className="duas-colunas">
         {porCorretor.length > 0 && (
           <Bloco
+            className="estica"
             titulo="Quanto cada corretor levou"
             icone="equipe"
             dica="A parte do corretor nas comissões do mês escolhido. A outra parte fica com a casa."
@@ -365,85 +462,8 @@ export default function TelaFinanceiro() {
             />
           </Bloco>
         )}
-
-        {souDono && (comissaoMes > 0 || taxaMes > 0) && (
-          <Bloco
-            titulo="De onde veio o dinheiro"
-            icone="funil"
-            dica="Venda é dinheiro grande e irregular; aluguel é pequeno e todo mês. Uma corretora saudável tem os dois."
-          >
-            <Rosca
-              fatias={[
-                { rotulo: 'Venda', valor: comissaoMes, cor: CORES[0] },
-                { rotulo: 'Aluguel', valor: taxaMes, cor: CORES[1] },
-              ]}
-              centroValor={valorCurto(comissaoMes + taxaMes)}
-              centroRotulo={competenciaCurta(escolhido)}
-              formatar={reais}
-            />
-            <p className="nota">
-              {comissaoMes + taxaMes === 0
-                ? 'Nada entrou neste mês.'
-                : `A taxa de aluguel pagou ${percentual((taxaMes / (comissaoMes + taxaMes)) * 100, 0)} do que entrou — é a parte que não depende de fechar venda.`}
-            </p>
-          </Bloco>
-        )}
+        </div>
       </div>
-
-      {souDono && atrasadas.length > 0 && (
-        <Bloco
-          titulo="Aluguéis atrasados"
-          icone="alerta"
-          dica="Parcelas vencidas em qualquer mês. Cobrar cedo é o que evita virar dívida."
-          acao={<b className="bloco-valor">{reais(valorAtrasado)}</b>}
-        >
-          <ul className="linhas sem-moldura">
-            {atrasadas.map((p) => {
-              const contrato = dados.contratos.find((c) => c.id === p.contratoId)
-              const inquilino = dados.pessoas.find((x) => x.id === contrato?.inquilinoId)
-              const imovel = dados.imoveis.find((i) => i.id === contrato?.imovelId)
-              return (
-                <li key={p.id} className="linha">
-                  <span className="linha-corpo">
-                    <span className="linha-titulo">{inquilino?.nome ?? '—'}</span>
-                    <span className="linha-apoio">
-                      <span>{competenciaPorExtenso(p.competencia)}</span>
-                      <span>venceu em {formatarData(p.vencimento)}</span>
-                      <span>
-                        <Icone nome="casa" tamanho={13} />
-                        {imovel?.titulo ?? 'Imóvel'}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="linha-fim">
-                    <span className="linha-valor">{reais(p.valor)}</span>
-                    <span className="acoes-linha nao-imprime">
-                      <BotaoWhatsapp
-                        pessoa={inquilino}
-                        mensagem="locacao-atraso"
-                        campos={{
-                          competencia: competenciaPorExtenso(p.competencia),
-                          valor: reais(p.valor),
-                          vencimento: formatarData(p.vencimento),
-                        }}
-                        rotulo="Cobrar"
-                      />
-                      <button
-                        type="button"
-                        className="botao contorno pequeno"
-                        onClick={() => acoes.baixarParcela(p.id)}
-                        data-dica="Marca como paga e cria o repasse do proprietário."
-                      >
-                        Pagou
-                      </button>
-                    </span>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        </Bloco>
-      )}
 
       <p className="nota">
         Tudo aqui vem das outras telas: a comissão nasce quando a venda é registrada em Negócios, e

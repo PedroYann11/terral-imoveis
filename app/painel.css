@@ -171,8 +171,18 @@
   padding: var(--e-6) var(--e-6) var(--e-10);
 }
 
+/* Sem teto de largura: num monitor de 1920 o teto de 1180px deixava 600px
+   de areia morta à direita enquanto a lista de repasses quebrava nome e
+   endereço em três linhas. A tela inteira é área útil; quem segura a
+   medida é a grade de 12 colunas, não um limite no conteúdo todo. */
 .tela {
-  max-width: 1180px;
+  max-width: none;
+}
+
+/* Tela de formulário: campo de texto com 1.600px de largura não se lê nem
+   se preenche. Vale para a Aparência, não para lista nem para painel. */
+.tela.estreita {
+  max-width: 1080px;
 }
 
 .tela-topo {
@@ -259,8 +269,77 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: var(--e-3);
-  margin-bottom: var(--e-5);
+  margin-bottom: var(--e-4);
 }
+
+/* Número que leva a algum lugar. Antes os quatro cartões do alto eram
+   parede: o dono lia "4 mil em atraso" e tinha de procurar a tela sozinho.
+   Agora o cartão é link, a seta aparece ao passar o mouse e a borda
+   escurece — o cartão diz, sozinho, que dá para clicar. */
+.numero-caixa.clicavel {
+  position: relative;
+  color: inherit;
+  transition:
+    border-color var(--rapido) var(--curva),
+    box-shadow var(--rapido) var(--curva),
+    transform var(--rapido) var(--curva);
+}
+
+.numero-seta {
+  margin-left: auto;
+  color: var(--tinta-3);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--rapido) var(--curva),
+    transform var(--rapido) var(--curva);
+}
+
+.numero-caixa.clicavel:hover {
+  border-color: var(--linha-forte);
+  box-shadow: var(--sombra-1);
+  transform: translateY(-2px);
+}
+
+.numero-caixa.clicavel:hover .numero-seta,
+.numero-caixa.clicavel:focus-visible .numero-seta {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.numero-caixa.clicavel:hover .numero-valor { color: var(--marca); }
+
+/* A bolha com as iniciais do corretor é alvo de dica: tem de reagir ao
+   mouse, senão ninguém descobre que há um nome embaixo dela. */
+.bolha {
+  transition:
+    box-shadow var(--rapido) var(--curva),
+    transform var(--rapido) var(--curva);
+}
+
+.bolha:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px var(--areia);
+}
+
+/* O ícone de explicação ganha fundo ao passar o mouse — antes só mudava
+   de cinza para preto, o que ninguém enxerga num ícone de 13px. */
+.pista {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  transition:
+    background var(--rapido) var(--curva),
+    color var(--rapido) var(--curva);
+}
+
+.pista:hover,
+.pista:focus-visible { background: var(--marca-vidro); color: var(--marca); }
+
+/* A marca e o item atual da lateral também respondem. */
+.lateral-marca { transition: background var(--rapido) var(--curva); border-radius: var(--raio-1); }
+.lateral-marca:hover { background: #ffffff14; }
+.lateral-item.atual:hover { background: #ffffff2e; }
 
 /* ==========================================================================
    Lista de linhas (o formato mais usado do painel)
@@ -473,6 +552,11 @@ a.linha:hover { background: var(--areia); }
 .pilula.urgente:not(.ativa) { border-color: var(--erro); color: var(--erro); }
 .pilula.urgente:not(.ativa) b { opacity: 1; }
 
+/* A pílula escolhida e a de atraso também reagem: um filtro que não
+   responde ao mouse parece desligado. */
+.pilula.ativa:hover { background: var(--tinta-2); border-color: var(--tinta-2); }
+.pilula.urgente:not(.ativa):hover { background: var(--erro-fundo); }
+
 /* ---------- pessoas ---------- */
 
 .papeis {
@@ -497,7 +581,10 @@ a.linha:hover { background: var(--areia); }
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
+  transition: color var(--rapido) var(--curva);
 }
+
+.linha-aviso:hover { color: var(--tinta); }
 
 /* ==========================================================================
    Grade de formulário
@@ -713,7 +800,114 @@ a.linha:hover { background: var(--areia); }
 
 .pendencia > svg { color: var(--tinta-3); }
 
-/* ---------- duas colunas ---------- */
+/* ---------- grade de 12 colunas ----------
+   Uma linha da grade é uma linha de verdade: os blocos dela têm a mesma
+   altura (`stretch`), então um bloco curto ao lado de um comprido vira
+   cartão com folga dentro, não um buraco na página. Quem é comprido
+   demais rola por dentro, com o total no cabeçalho.
+
+   Em telas estreitas a grade cai para 6 e depois para 1 coluna, e aí
+   cada bloco ocupa a linha inteira. */
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--e-4);
+  align-items: stretch;
+  margin-bottom: var(--e-4);
+}
+
+.grade > * { min-width: 0; }
+.grade > .bloco { height: 100%; }
+.grade > .bloco.estica { display: flex; flex-direction: column; }
+
+.col-3 { grid-column: span 3; }
+.col-4 { grid-column: span 4; }
+.col-5 { grid-column: span 5; }
+.col-6 { grid-column: span 6; }
+.col-7 { grid-column: span 7; }
+.col-8 { grid-column: span 8; }
+.col-12 { grid-column: span 12; }
+
+/* Uma pilha é uma coluna da grade com mais de um bloco dentro. Por padrão
+   cada bloco fica com a altura que o conteúdo pede; com `estica`, os
+   blocos dividem a altura da linha em partes iguais — é assim que a
+   coluna curta acompanha a comprida sem buraco entre as duas. */
+.pilha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.pilha > .bloco { flex: 0 0 auto; }
+
+/* `flex: 1 1 auto`, e não `1 1 0`: os blocos crescem a partir do tamanho
+   que o conteúdo pede, em vez de dividir a altura em partes iguais e
+   cortar o que não couber na metade. */
+.pilha.estica > .bloco { flex: 1 1 auto; }
+
+/* E, dentro de um bloco esticado, o gráfico ocupa a altura que recebeu
+   em vez de deixar o resto do cartão em branco. */
+.bloco.estica {
+  display: flex;
+  flex-direction: column;
+}
+
+.bloco.estica > .bloco-corpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.bloco.estica .barras {
+  flex: 1;
+  justify-content: space-evenly;
+  max-height: 100%;
+}
+
+@media (max-width: 1240px) {
+  .grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .col-3 { grid-column: span 3; }
+  .col-4,
+  .col-5,
+  .col-6 { grid-column: span 3; }
+  .col-7,
+  .col-8,
+  .col-12 { grid-column: span 6; }
+}
+
+@media (max-width: 900px) {
+  .grade { grid-template-columns: 1fr; gap: var(--e-3); }
+  .grade > * { grid-column: 1 / -1; }
+}
+
+/* ---------- bloco que rola por dentro ---------- */
+
+.bloco.rola {
+  display: flex;
+  flex-direction: column;
+  max-height: 620px;
+}
+
+.bloco.rola > .bloco-corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+
+  /* Sombra que só aparece quando há mais coisa fora da vista: encosta no
+     topo e some, encosta no fim e some. Sem ela, a lista parece cortada
+     no meio em vez de rolável. */
+  background:
+    linear-gradient(var(--papel) 30%, transparent) top / 100% 20px local no-repeat,
+    linear-gradient(transparent, var(--papel) 70%) bottom / 100% 20px local no-repeat,
+    radial-gradient(farthest-side at 50% 0, #0000001f, transparent) top / 100% 7px scroll no-repeat,
+    radial-gradient(farthest-side at 50% 100%, #0000001f, transparent) bottom / 100% 7px scroll
+      no-repeat;
+}
+
+/* ---------- duas colunas (telas que ainda não migraram) ---------- */
 
 .duas-colunas {
   display: grid;
@@ -1012,6 +1206,8 @@ a.linha:hover { background: var(--areia); }
   border-radius: var(--raio-1);
 }
 
+.linha-alvo { transition: background var(--rapido) var(--curva); }
+.linha-alvo:hover { background: var(--areia); }
 .linha-alvo:hover .linha-titulo { text-decoration: underline; }
 
 .acoes-linha {
@@ -1523,6 +1719,20 @@ a.linha:hover { background: var(--areia); }
 
   .linha-valor { text-align: left; margin-right: auto; }
   .linha-valor small { display: inline; margin-left: var(--e-2); }
+}
+
+/* Numa coluna larga a linha vira tabela: título e detalhes lado a lado,
+   com o valor no fim. Empilhados, como no estreito, sobrava um vão de
+   meia tela entre o nome do imóvel e o preço. */
+@container (min-width: 820px) {
+  .linha-corpo {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--e-5);
+  }
+
+  .linha-titulo { flex: 0 1 auto; }
+  .linha-apoio { flex: 1 1 auto; }
 }
 
 /* ==========================================================================
