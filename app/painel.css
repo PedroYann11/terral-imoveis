@@ -510,6 +510,15 @@ a.linha:hover { background: var(--areia); }
   background-repeat: no-repeat;
 }
 
+/* O seletor também responde ao mouse: um filtro que não reage parece
+   desligado, e é o mesmo em todas as telas do painel. */
+.filtro-select:not(:disabled):hover {
+  border-color: var(--tinta-3);
+  color: var(--tinta);
+}
+
+.filtro-select:disabled { opacity: 0.5; cursor: not-allowed; }
+
 .filtro-select:focus {
   outline: none;
   border-color: var(--marca);
@@ -2111,3 +2120,236 @@ a.linha:hover { background: var(--areia); }
 @media (max-width: 620px) {
   .carga { display: none; }
 }
+
+/* ==========================================================================
+   Caixa: a tabela que substitui a planilha
+   --------------------------------------------------------------------------
+   Quem vem do Excel procura linha, coluna e total no rodapé. A tabela é
+   de verdade (`<table>`), com cabeçalho que gruda e o valor à direita,
+   em fonte de números de largura fixa — é assim que a coluna se confere
+   de cima a baixo. No celular cada linha vira um bloco, com o rótulo da
+   coluna ao lado do dado (`data-rotulo`).
+   ========================================================================== */
+
+.tabela-rolo {
+  /* A rolagem é daqui, não da página: é o que faz o cabeçalho grudar no
+     alto da tabela em vez de ir parar debaixo da faixa do topo. */
+  max-height: 640px;
+  overflow: auto;
+  margin-inline: calc(var(--e-4) * -1);
+  padding-inline: var(--e-4);
+
+  /* A mesma sombra do bloco que rola: só aparece quando há lista fora da
+     vista, senão a tabela parece cortada no meio. */
+  background:
+    linear-gradient(var(--papel) 30%, transparent) top / 100% 24px local no-repeat,
+    linear-gradient(transparent, var(--papel) 70%) bottom / 100% 24px local no-repeat,
+    radial-gradient(farthest-side at 50% 0, #0000001f, transparent) top / 100% 7px scroll no-repeat,
+    radial-gradient(farthest-side at 50% 100%, #0000001f, transparent) bottom / 100% 7px scroll
+      no-repeat;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+}
+
+.tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--e-2) var(--e-3);
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha-forte);
+  text-align: left;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+  white-space: nowrap;
+}
+
+.tabela td {
+  padding: var(--e-3);
+  border-bottom: 1px solid var(--linha);
+  vertical-align: top;
+  color: var(--tinta-2);
+}
+
+.tabela tbody tr { transition: background var(--rapido) var(--curva); }
+.tabela tbody tr:hover { background: var(--areia); }
+
+.tabela .direita { text-align: right; }
+
+/* O total do período, logo abaixo da tabela e fora da rolagem. */
+.caixa-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-4);
+  margin-top: var(--e-3);
+  padding-top: var(--e-3);
+  border-top: 2px solid var(--linha-forte);
+  font-size: var(--t-sm);
+  color: var(--tinta-3);
+}
+
+.caixa-total-partes { font-variant-numeric: tabular-nums; }
+
+.caixa-total b {
+  font-size: var(--t-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+
+.caixa-total b.negativo { color: var(--erro); }
+
+/* ---------- as colunas do caixa ---------- */
+
+.caixa-dia {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta-3);
+}
+
+.caixa-descricao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.caixa-quem {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-xs);
+  color: var(--tinta-3);
+}
+
+.caixa-categoria { display: block; }
+
+/* De onde a linha veio. No digitado é botão (abre a ficha); no resto é
+   link para a tela que manda nela. Os dois têm o mesmo desenho: o dono
+   não precisa saber qual é qual antes de clicar. */
+.caixa-origem {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--tinta-3);
+  cursor: pointer;
+  transition: color var(--rapido) var(--curva);
+}
+
+.caixa-origem:hover { color: var(--marca); }
+
+.caixa-valor {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.tabela tr.entrou .caixa-valor { color: var(--ok); }
+
+.caixa-saldo {
+  font-size: var(--t-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+
+.caixa-saldo.negativo { color: var(--erro); }
+
+.etiqueta.miuda {
+  padding: 0 6px;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 1.6;
+}
+
+/* Valor e botão de exportar dividem o canto do bloco. */
+.bloco-acao-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+/* ---------- no celular, cada linha vira um bloco ---------- */
+
+@container (max-width: 560px) {
+  /* Cada linha vira um cartão de duas linhas: o que foi e quanto em cima,
+     categoria e dia embaixo. Rótulo de coluna repetido vinte vezes na
+     tela do celular é ruído — o dado já diz o que é. */
+  .caixa-tabela thead { display: none; }
+
+  .caixa-tabela,
+  .caixa-tabela tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .caixa-tabela tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'titulo valor'
+      'categoria dia';
+    gap: 2px var(--e-3);
+    padding: var(--e-3) 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .caixa-tabela td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .caixa-tabela td[data-rotulo='Dia'] {
+    grid-area: dia;
+    align-self: end;
+    text-align: right;
+    font-size: var(--t-xs);
+  }
+
+  .caixa-tabela td[data-rotulo='O que foi'] { grid-area: titulo; }
+
+  .caixa-tabela td[data-rotulo='Categoria'] {
+    grid-area: categoria;
+    font-size: var(--t-xs);
+  }
+
+  .caixa-tabela td[data-rotulo='Categoria'] .caixa-categoria { display: inline; }
+
+  .caixa-tabela td[data-rotulo='Valor'] {
+    grid-area: valor;
+    text-align: right;
+    font-size: var(--t-base);
+  }
+
+  .caixa-origem { margin-top: 0; margin-left: var(--e-2); }
+
+  .tabela-rolo { max-height: none; overflow: visible; }
+
+  /* O título do bloco não disputa a linha com o contador e o botão. */
+  .bloco-topo { flex-wrap: wrap; }
+  .bloco-topo h2 { flex: 1 1 100%; }
+}
+
+/* A linha do caixa é clicável: abre a ficha, se foi digitada, ou a tela
+   que a criou. O cursor e o realce dizem isso antes do clique. */
+.tabela tr.clicavel { cursor: pointer; }
+.tabela tr.clicavel:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: -2px;
+}
+.tabela tr.clicavel:hover .caixa-origem { color: var(--marca); }
