@@ -8,6 +8,7 @@ import { usePainel } from '@/lib/dados/painel'
 import { MENSAGENS, NOME_GRUPO, montarMensagem } from '@/lib/mensagens'
 import type { GrupoMensagem } from '@/lib/mensagens'
 import { reais } from '@/lib/formato'
+import { DIA_REPASSE_PADRAO } from '@/lib/caixa'
 import type { Aparencia, Depoimento } from '@/lib/tipos'
 
 type AbaAparencia = 'marca' | 'site' | 'contato' | 'horarios' | 'depoimentos' | 'taxas' | 'textos'
@@ -550,6 +551,26 @@ function Taxas({ r, campo }: Props) {
                 step={0.5}
               />
               <i aria-hidden>% do aluguel</i>
+            </div>
+          </label>
+
+          {/* O dia em que a corretora devolve o aluguel ao dono do imóvel.
+              É o que decide quando o repasse aparece em "A vencer" — sem
+              ele, o dinheiro do proprietário fica parado sem aviso. */}
+          <label className="campo">
+            <span>Dia do repasse ao proprietário</span>
+            <div className="moeda sufixo">
+              <input
+                type="number"
+                value={r.diaRepasse ?? DIA_REPASSE_PADRAO}
+                onChange={(e) =>
+                  campo('diaRepasse', Math.min(28, Math.max(1, Number(e.target.value))))
+                }
+                min={1}
+                max={28}
+                step={1}
+              />
+              <i aria-hidden>de cada mês</i>
             </div>
           </label>
 

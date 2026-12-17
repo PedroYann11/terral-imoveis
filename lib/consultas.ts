@@ -7,6 +7,7 @@
  */
 
 import { competenciaDe, diferencaDias, hojeISO } from './formato'
+import { contas } from './caixa'
 import type {
   Comissao,
   Contrato,
@@ -240,6 +241,19 @@ export function pendencias(d: Dados): Pendencia[] {
       id: 'atrasadas',
       texto: atrasadas.length === 1 ? 'aluguel atrasado' : 'aluguéis atrasados',
       quantidade: atrasadas.length,
+      destino: '/painel/financeiro',
+      tom: 'erro',
+    })
+  }
+
+  // Conta que venceu e ninguém pagou. Fica ao lado do aluguel atrasado
+  // de propósito: são as duas pontas do mesmo problema de caixa.
+  const vencidas = contas(d).filter((c) => c.tipo === 'saida' && c.vencimento < hoje)
+  if (vencidas.length > 0) {
+    lista.push({
+      id: 'contas-vencidas',
+      texto: vencidas.length === 1 ? 'conta vencida' : 'contas vencidas',
+      quantidade: vencidas.length,
       destino: '/painel/financeiro',
       tom: 'erro',
     })
